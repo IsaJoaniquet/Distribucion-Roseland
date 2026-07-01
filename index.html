@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roseland · Seguimiento de leads</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌹</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#C2185B;
+    --rose-dark:#8E1246;
+    --stage:#1F1B24;
+    --cream:#FBF6EF;
+    --paper:#FFFFFF;
+    --ink:#2A2430;
+    --ink-soft:#6b6470;
+    --gold:#D9A441;
+    --line:#E8E1D8;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(31,27,36,.06), 0 8px 24px rgba(31,27,36,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3, .brand-word{ font-family:'Fraunces',serif; letter-spacing:-0.01em; }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .hidden{ display:none !important; }
+
+  header.marquee{
+    background:
+      radial-gradient(600px 200px at 12% -20%, rgba(194,24,91,.55), transparent 60%),
+      radial-gradient(500px 220px at 90% -30%, rgba(217,164,65,.35), transparent 55%),
+      var(--stage);
+    color:#fff; padding:28px 28px 22px; position:relative; overflow:hidden;
+  }
+  header.marquee::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:6px;
+    background:repeating-linear-gradient(90deg, var(--gold) 0 14px, transparent 14px 26px); opacity:.9;
+  }
+  .marquee-inner{ max-width:1180px; margin:0 auto; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .brand-eyebrow{ text-transform:uppercase; font-size:11px; letter-spacing:.16em; color:var(--gold); font-weight:600; margin:0 0 6px; }
+  .brand-title{ font-size:32px; font-weight:600; margin:0; color:#fff; }
+  .brand-title em{ font-style:normal; color:var(--rose); background:linear-gradient(180deg, transparent 62%, rgba(194,24,91,.55) 62%); }
+  .brand-sub{ color:#cfc7d6; font-size:13.5px; margin-top:6px; max-width:540px; }
+  .marquee-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+
+  .user-chip{ display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:6px 12px 6px 8px; color:#fff; font-size:12.5px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#5BD88A; flex:none; }
+  .dot.off{ background:#E57373; }
+  .dot.busy{ background:var(--gold); animation:pulse 1s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  .btn{ appearance:none; border:1px solid transparent; cursor:pointer; font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px; padding:10px 16px; border-radius:10px; transition:transform .12s ease, box-shadow .12s ease, background .15s ease; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{ background:var(--rose); color:#fff; box-shadow:0 6px 16px rgba(194,24,91,.35); }
+  .btn-primary:hover{ background:var(--rose-dark); }
+  .btn-ghost{ background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.25); }
+  .btn-ghost:hover{ background:rgba(255,255,255,.16); }
+  .btn-soft{ background:#fff; color:var(--ink); border-color:var(--line); }
+  .btn-soft:hover{ background:#f4efe8; }
+  .btn-danger{ background:#fff; color:#C0392B; border-color:#F2C6C0; }
+  .btn-danger:hover{ background:#FDEDEB; }
+  .btn-sm{ padding:6px 10px; font-size:12px; border-radius:8px; }
+  .btn-block{ width:100%; justify-content:center; }
+  .btn[disabled]{ opacity:.5; cursor:not-allowed; }
+
+  main{ max-width:1180px; margin:0 auto; padding:22px 28px 60px; }
+
+  .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:-40px 0 22px; position:relative; z-index:2; }
+  .stat-card{ background:var(--paper); border-radius:12px; box-shadow:var(--shadow); padding:14px 16px; border-right:2px dashed var(--line); position:relative; }
+  .stat-card::before, .stat-card::after{ content:""; position:absolute; right:-8px; width:16px; height:16px; border-radius:50%; background:var(--cream); border:1px solid var(--line); }
+  .stat-card::before{ top:-8px; }
+  .stat-card::after{ bottom:-8px; }
+  .stat-num{ font-family:'Fraunces',serif; font-size:26px; font-weight:600; line-height:1; }
+  .stat-label{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; text-transform:uppercase; letter-spacing:.05em; }
+
+  .panel{ background:var(--paper); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; margin-bottom:16px; }
+  .filters{ display:grid; gap:10px; grid-template-columns: 1.4fr repeat(5, 1fr) auto; align-items:end; }
+  .field label{ display:block; font-size:11px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; text-transform:uppercase; letter-spacing:.04em; }
+  input, select, textarea{ width:100%; font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--rose); outline-offset:1px; border-color:var(--rose); }
+  .filters .field{ min-width:0; }
+
+  .table-wrap{ overflow-x:auto; border-radius:var(--radius); box-shadow:var(--shadow); background:var(--paper); }
+  table{ width:100%; border-collapse:collapse; min-width:1100px; }
+  thead th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); padding:12px 12px; border-bottom:1px solid var(--line); background:#FAF6F0; position:sticky; top:0; cursor:pointer; user-select:none; white-space:nowrap; }
+  thead th:hover{ color:var(--rose); }
+  thead th .arrow{ opacity:.4; margin-left:3px; }
+  tbody tr{ border-bottom:1px solid var(--line); }
+  tbody tr:hover{ background:#FCF8F2; }
+  tbody td{ padding:11px 12px; font-size:13.5px; vertical-align:middle; }
+  td.tag-cell{ position:relative; padding-left:18px; }
+  .status-tab{ position:absolute; left:0; top:0; bottom:0; width:6px; }
+  .pill{ display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .muted{ color:var(--ink-soft); }
+  .actions-cell{ display:flex; gap:6px; }
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--ink-soft); }
+  .empty-state h3{ color:var(--ink); margin-bottom:6px; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(31,27,36,.55); backdrop-filter:blur(2px); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; z-index:50; overflow-y:auto; }
+  .overlay.open{ display:flex; }
+  .modal{ background:var(--paper); border-radius:16px; width:100%; max-width:640px; box-shadow:0 20px 60px rgba(0,0,0,.3); overflow:hidden; }
+  .modal-head{ background:var(--stage); color:#fff; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; }
+  .modal-head h2{ margin:0; font-size:19px; font-weight:600; }
+  .modal-head .close{ background:none; border:none; color:#fff; font-size:20px; cursor:pointer; opacity:.7; }
+  .modal-head .close:hover{ opacity:1; }
+  .modal-body{ padding:22px; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .modal-body .full{ grid-column:1 / -1; }
+  .modal-foot{ padding:16px 22px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px; }
+  .req::after{ content:" *"; color:var(--rose); }
+
+  footer{ text-align:center; padding:26px; color:var(--ink-soft); font-size:12px; }
+  footer a{ color:var(--rose); text-decoration:none; }
+
+  .toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--stage); color:#fff; padding:12px 20px; border-radius:10px; font-size:13.5px; box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:all .25s ease; z-index:100; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.error{ background:#7A2020; }
+
+  .center-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    background: radial-gradient(700px 320px at 15% 0%, rgba(194,24,91,.35), transparent 60%), radial-gradient(600px 280px at 95% 10%, rgba(217,164,65,.25), transparent 55%), var(--stage); }
+  .auth-card{ background:var(--paper); border-radius:18px; max-width:400px; width:100%; box-shadow:0 30px 80px rgba(0,0,0,.4); overflow:hidden; }
+  .auth-head{ padding:26px 26px 18px; text-align:center; }
+  .auth-head .brand-eyebrow{ color:var(--rose); }
+  .auth-head h1{ font-size:24px; margin:4px 0 6px; color:var(--ink); }
+  .auth-head p{ color:var(--ink-soft); font-size:13px; margin:0; }
+  .auth-body{ padding:6px 26px 26px; display:flex; flex-direction:column; gap:12px; }
+  .auth-error{ background:#FDEDEB; color:#B03A2E; border:1px solid #F2C6C0; border-radius:8px; padding:9px 12px; font-size:12.5px; display:none; }
+  .auth-error.show{ display:block; }
+
+  .setup-card{ background:var(--paper); border-radius:18px; max-width:640px; width:100%; box-shadow:0 30px 80px rgba(0,0,0,.4); padding:30px 32px; }
+  .setup-card h1{ font-size:22px; margin:0 0 8px; }
+  .setup-card p{ color:var(--ink-soft); font-size:13.5px; line-height:1.6; }
+  .setup-card ol{ padding-left:20px; color:var(--ink); font-size:13.5px; line-height:1.9; }
+  .setup-card code{ background:#F4EFE8; border:1px solid var(--line); border-radius:6px; padding:2px 6px; font-family:'JetBrains Mono',monospace; font-size:12px; }
+
+  .last-sync{ color:#cfc7d6; font-size:11.5px; }
+
+  @media (max-width: 900px){
+    .filters{ grid-template-columns:1fr 1fr; }
+    .modal-body{ grid-template-columns:1fr; }
+    main{ padding:18px 14px 50px; }
+    header.marquee{ padding:22px 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP SCREEN ============ -->
+<div class="center-wrap" id="setupScreen">
+  <div class="setup-card">
+    <p style="color:var(--rose); text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:600;">Roseland · Configuración</p>
+    <h1>Falta conectar la Google Sheet</h1>
+    <p>Esta app está lista, pero aún no tiene la URL de tu Google Apps Script configurada. Es un paso único de unos 10 minutos — sigue la guía del <code>README.md</code> que acompaña a esta app, resumido aquí:</p>
+    <ol>
+      <li>Crea una Google Sheet nueva.</li>
+      <li>Extensiones → Apps Script → pega el contenido de <code>Code.gs</code>.</li>
+      <li>Cambia la contraseña compartida (<code>APP_PASSWORD</code>) en ese código.</li>
+      <li>Ejecuta la función <code>configurarHoja</code> una vez.</li>
+      <li>Implementar → Nueva implementación → Aplicación web (acceso: Cualquier usuario). Copia la URL.</li>
+      <li>Pégala al principio del <code>&lt;script&gt;</code> de este <code>index.html</code>, en <code>APPS_SCRIPT_URL</code>.</li>
+    </ol>
+    <p>Consulta el <strong>README.md</strong> para el paso a paso completo.</p>
+  </div>
+</div>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div class="center-wrap hidden" id="loginScreen">
+  <div class="auth-card">
+    <div class="auth-head">
+      <p class="brand-eyebrow">Roseland Musical</p>
+      <h1>Cuaderno de leads</h1>
+      <p>Escribe la contraseña del equipo para entrar.</p>
+    </div>
+    <div class="auth-body">
+      <div class="auth-error" id="authError"></div>
+      <div class="field"><label class="req">Contraseña del equipo</label><input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn btn-primary btn-block" id="btnLogin" style="margin-top:6px;">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="appScreen" class="hidden">
+  <header class="marquee">
+    <div class="marquee-inner">
+      <div>
+        <p class="brand-eyebrow">Roseland Musical · Barcelona</p>
+        <h1 class="brand-title">Cuaderno de <em>leads</em></h1>
+        <p class="brand-sub">Captación de contactos desde Brevo, Meta Ads (Instagram) y persona a persona. Datos guardados en Google Sheets.</p>
+      </div>
+      <div class="marquee-actions">
+        <span class="user-chip"><span class="dot" id="syncDot"></span><span class="last-sync" id="lastSyncLabel">Sin sincronizar</span></span>
+        <button class="btn btn-ghost btn-sm" id="btnRefresh">🔄 Actualizar</button>
+        <button class="btn btn-ghost btn-sm" id="btnExport">⇩ Exportar JSON</button>
+        <button class="btn btn-ghost btn-sm" id="btnCsv">⇩ Exportar CSV</button>
+        <button class="btn btn-ghost btn-sm" id="btnLogout">Cerrar sesión</button>
+        <button class="btn btn-primary" id="btnNew">+ Nuevo contacto</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" id="stats"></section>
+
+    <section class="panel">
+      <div class="filters">
+        <div class="field"><label>Buscar</label><input type="text" id="fSearch" placeholder="Nombre, teléfono, email, notas..."></div>
+        <div class="field"><label>Estado</label><select id="fEstado"><option value="">Todos</option></select></div>
+        <div class="field"><label>Canal</label><select id="fCanal"><option value="">Todos</option></select></div>
+        <div class="field"><label>Tipo de cliente</label><select id="fTipo"><option value="">Todos</option></select></div>
+        <div class="field"><label>Espectáculo</label><select id="fEspectaculo"><option value="">Todos</option></select></div>
+        <div class="field"><label>Comunidad</label><select id="fCcaa"><option value="">Todas</option></select></div>
+        <div class="field"><button class="btn btn-soft" id="btnClear">Limpiar filtros</button></div>
+      </div>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="FechaContacto">Contacto <span class="arrow">↕</span></th>
+            <th data-sort="Nombre">Nombre <span class="arrow">↕</span></th>
+            <th>Teléfono / Email</th>
+            <th data-sort="Canal">Canal <span class="arrow">↕</span></th>
+            <th data-sort="TipoCliente">Tipo cliente <span class="arrow">↕</span></th>
+            <th data-sort="Espectaculo">Espectáculo <span class="arrow">↕</span></th>
+            <th data-sort="CCAA">Comunidad <span class="arrow">↕</span></th>
+            <th data-sort="FechaEvento">Fecha evento <span class="arrow">↕</span></th>
+            <th data-sort="Estado">Estado <span class="arrow">↕</span></th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <h3>Todavía no hay contactos</h3>
+        <p>Pulsa «+ Nuevo contacto» para anotar el primer lead.</p>
+      </div>
+    </div>
+
+    <footer>Los datos se guardan en una Google Sheet compartida y se actualizan cada ~20 segundos (o al pulsar «Actualizar»). Usa «Exportar JSON» de vez en cuando para tener una copia de seguridad.</footer>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Nuevo contacto</h2>
+      <button class="close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="req">Nombre</label><input id="mNombre" type="text" placeholder="Nombre y apellidos / entidad"></div>
+      <div class="field"><label>Teléfono</label><input id="mTelefono" type="tel" placeholder="600 000 000"></div>
+      <div class="field full"><label>Email</label><input id="mEmail" type="email" placeholder="contacto@ejemplo.com"></div>
+
+      <div class="field"><label class="req">Canal de origen</label><select id="mCanal"></select></div>
+      <div class="field"><label>Tipo de cliente</label><select id="mTipo"></select></div>
+
+      <div class="field"><label>Espectáculo de interés</label><select id="mEspectaculo"></select></div>
+      <div class="field"><label>Comunidad Autónoma (evento)</label><select id="mCcaa"></select></div>
+
+      <div class="field"><label class="req">Fecha de contacto</label><input id="mFechaContacto" type="date"></div>
+      <div class="field"><label>Fecha del evento</label><input id="mFechaEvento" type="date"></div>
+
+      <div class="field"><label>Estado del contacto</label><select id="mEstado"></select></div>
+      <div class="field"></div>
+
+      <div class="field full"><label>Notas</label><textarea id="mNotas" rows="4" placeholder="Detalles, presupuesto, próxima acción..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-soft" id="modalCancel">Cancelar</button>
+      <button class="btn btn-primary" id="modalSave">Guardar contacto</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   1) CONFIGURACIÓN — pega aquí la URL de tu Apps Script Web App
+   (la obtienes en Implementar → Nueva implementación).
+   Instrucciones completas en README.md
+================================================================ */
+const APPS_SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
+/* ================================================================ */
+
+const CONFIGURED = APPS_SCRIPT_URL && !APPS_SCRIPT_URL.startsWith("PEGA_AQUI");
+document.getElementById("setupScreen").classList.toggle("hidden", CONFIGURED);
+document.getElementById("loginScreen").classList.toggle("hidden", !CONFIGURED);
+if (CONFIGURED) runApp();
+
+function runApp(){
+
+  const CANALES = ["Brevo","Mail","Meta (Instagram/Facebook Ads)","WhatsApp","Persona a persona","Otro"];
+  const TIPOS = ["Ayuntamiento","Teatro","Festival","Centro cívico","Evento","Evento corporativo","Otro"];
+  const ESPECTACULOS = ["Geometria","La Familia Tambedou","Dancing Robots","Pinocchio","Un dia","Els nens i nenes del món","Viatge al centre de la terra","Jo soc d'aquí (Sala)","Jo soc d'aquí (Carrer)","Varios / Otro"];
+  const CCAA = ["Andalucía","Aragón","Asturias","Islas Baleares","Canarias","Cantabria","Castilla-La Mancha","Castilla y León","Cataluña","Ceuta","Extremadura","Galicia","La Rioja","Madrid","Melilla","Murcia","Navarra","País Vasco","Comunidad Valenciana"];
+  const ESTADOS = ["Nuevo","En conversación","Presupuesto enviado","Aceptado / Confirmado","Pospuesto","No responde","Cancelado","Descartado"];
+  const ESTADO_COLOR = {
+    "Nuevo":              {bg:"#E3F2FD", fg:"#1565C0", tab:"#64B5F6"},
+    "En conversación":    {bg:"#FFFDE7", fg:"#8C6D1F", tab:"#FFD54F"},
+    "Presupuesto enviado":{bg:"#FFF3E0", fg:"#A85A00", tab:"#FFB74D"},
+    "Aceptado / Confirmado":{bg:"#E8F5E9", fg:"#2E7D32", tab:"#81C784"},
+    "Pospuesto":          {bg:"#F3E5F5", fg:"#6A1B9A", tab:"#BA68C8"},
+    "No responde":        {bg:"#F5F5F5", fg:"#616161", tab:"#BDBDBD"},
+    "Cancelado":          {bg:"#FFEBEE", fg:"#C62828", tab:"#E57373"},
+    "Descartado":         {bg:"#ECEFF1", fg:"#455A64", tab:"#90A4AE"},
+  };
+  const PW_KEY = "roseland_pw";
+  const REFRESH_MS = 20000;
+
+  let leads = [];
+  let editingId = null;
+  let sortKey = "FechaContacto";
+  let sortDir = "desc";
+  let refreshTimer = null;
+  let appPassword = localStorage.getItem(PW_KEY) || "";
+
+  /* ============ API client ============ */
+  async function apiCall(action, extra){
+    extra = extra || {};
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ action: action, password: appPassword }, extra))
+    });
+    if(!res.ok) throw new Error("http_" + res.status);
+    const json = await res.json();
+    if(!json.ok){
+      throw new Error(json.error || "error_desconocido");
+    }
+    return json;
+  }
+
+  function fillSelect(el, values, withAll){
+    el.innerHTML = "";
+    if(withAll){ const o=document.createElement("option"); o.value=""; o.textContent = withAll; el.appendChild(o); }
+    values.forEach(v=>{ const o = document.createElement("option"); o.value=v; o.textContent=v; el.appendChild(o); });
+  }
+  fillSelect(document.getElementById("fEstado"), ESTADOS, "Todos");
+  fillSelect(document.getElementById("fCanal"), CANALES, "Todos");
+  fillSelect(document.getElementById("fTipo"), TIPOS, "Todos");
+  fillSelect(document.getElementById("fEspectaculo"), ESPECTACULOS, "Todos");
+  fillSelect(document.getElementById("fCcaa"), CCAA, "Todas");
+  fillSelect(document.getElementById("mCanal"), CANALES);
+  fillSelect(document.getElementById("mTipo"), TIPOS);
+  fillSelect(document.getElementById("mEspectaculo"), ESPECTACULOS);
+  fillSelect(document.getElementById("mCcaa"), CCAA);
+  fillSelect(document.getElementById("mEstado"), ESTADOS);
+
+  function fmtDate(iso){
+    if(!iso) return "—";
+    const parts = iso.split("-");
+    if(parts.length !== 3) return iso;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  function todayIso(){ return new Date().toISOString().slice(0,10); }
+  function escapeHtml(s){
+    if(s===undefined || s===null) return "";
+    return s.toString().replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function currentFilters(){
+    return {
+      q: document.getElementById("fSearch").value.trim().toLowerCase(),
+      estado: document.getElementById("fEstado").value,
+      canal: document.getElementById("fCanal").value,
+      tipo: document.getElementById("fTipo").value,
+      espectaculo: document.getElementById("fEspectaculo").value,
+      ccaa: document.getElementById("fCcaa").value,
+    };
+  }
+  function getFiltered(){
+    const f = currentFilters();
+    let rows = leads.filter(l=>{
+      if(f.estado && l.Estado !== f.estado) return false;
+      if(f.canal && l.Canal !== f.canal) return false;
+      if(f.tipo && l.TipoCliente !== f.tipo) return false;
+      if(f.espectaculo && l.Espectaculo !== f.espectaculo) return false;
+      if(f.ccaa && l.CCAA !== f.ccaa) return false;
+      if(f.q){
+        const hay = [l.Nombre,l.Telefono,l.Email,l.Notas].join(" ").toLowerCase();
+        if(!hay.includes(f.q)) return false;
+      }
+      return true;
+    });
+    rows.sort((a,b)=>{
+      let va = a[sortKey] || "", vb = b[sortKey] || "";
+      let cmp = va.toString().localeCompare(vb.toString(), 'es');
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return rows;
+  }
+
+  function renderStats(){
+    const total = leads.length;
+    const counts = {};
+    ESTADOS.forEach(e=> counts[e] = 0);
+    leads.forEach(l=>{ if(counts[l.Estado] !== undefined) counts[l.Estado]++; });
+    const highlight = ["Nuevo","En conversación","Presupuesto enviado","Aceptado / Confirmado"];
+    const wrap = document.getElementById("stats");
+    wrap.innerHTML = "";
+    const cards = [["Total contactos", total]].concat(highlight.map(e=>[e, counts[e]]));
+    cards.forEach(([label,num])=>{
+      const div = document.createElement("div");
+      div.className = "stat-card";
+      div.innerHTML = `<div class="stat-num">${num}</div><div class="stat-label">${label}</div>`;
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderTable(){
+    const rows = getFiltered();
+    const tbody = document.getElementById("tbody");
+    const empty = document.getElementById("emptyState");
+    tbody.innerHTML = "";
+    if(rows.length === 0){
+      empty.style.display = "block";
+      empty.querySelector("h3").textContent = leads.length === 0 ? "Todavía no hay contactos" : "Sin resultados";
+      empty.querySelector("p").textContent = leads.length === 0 ? "Pulsa «+ Nuevo contacto» para anotar el primer lead." : "Prueba a limpiar o cambiar los filtros.";
+      return;
+    }
+    empty.style.display = "none";
+    rows.forEach(l=>{
+      const col = ESTADO_COLOR[l.Estado] || {bg:"#eee",fg:"#333",tab:"#ccc"};
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="mono">${fmtDate(l.FechaContacto)}</td>
+        <td><strong>${escapeHtml(l.Nombre)}</strong></td>
+        <td>
+          <div>${escapeHtml(l.Telefono) || '<span class="muted">—</span>'}</div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(l.Email) || ''}</div>
+        </td>
+        <td>${escapeHtml(l.Canal) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(l.TipoCliente) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(l.Espectaculo) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(l.CCAA) || '<span class="muted">—</span>'}</td>
+        <td class="mono">${fmtDate(l.FechaEvento)}</td>
+        <td class="tag-cell"><span class="status-tab" style="background:${col.tab}"></span>
+          <span class="pill" style="background:${col.bg}; color:${col.fg};">${escapeHtml(l.Estado) || 'Sin estado'}</span>
+        </td>
+        <td class="actions-cell">
+          <button class="btn btn-soft btn-sm" data-edit="${l.ID}">Editar</button>
+          <button class="btn btn-danger btn-sm" data-del="${l.ID}">Borrar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  function renderAll(){ renderStats(); renderTable(); }
+
+  document.querySelectorAll("thead th[data-sort]").forEach(th=>{
+    th.addEventListener("click", ()=>{
+      const key = th.dataset.sort;
+      if(sortKey === key){ sortDir = sortDir === "asc" ? "desc" : "asc"; } else { sortKey = key; sortDir = "asc"; }
+      renderTable();
+    });
+  });
+  ["fSearch","fEstado","fCanal","fTipo","fEspectaculo","fCcaa"].forEach(id=>{
+    document.getElementById(id).addEventListener("input", renderTable);
+  });
+  document.getElementById("btnClear").addEventListener("click", ()=>{
+    document.getElementById("fSearch").value = "";
+    ["fEstado","fCanal","fTipo","fEspectaculo","fCcaa"].forEach(id=> document.getElementById(id).value = "");
+    renderTable();
+  });
+
+  /* ============ Modal ============ */
+  const overlay = document.getElementById("overlay");
+  function openModal(lead){
+    editingId = lead ? lead.ID : null;
+    document.getElementById("modalTitle").textContent = lead ? "Editar contacto" : "Nuevo contacto";
+    document.getElementById("mNombre").value = lead?.Nombre || "";
+    document.getElementById("mTelefono").value = lead?.Telefono || "";
+    document.getElementById("mEmail").value = lead?.Email || "";
+    document.getElementById("mCanal").value = lead?.Canal || CANALES[0];
+    document.getElementById("mTipo").value = lead?.TipoCliente || TIPOS[0];
+    document.getElementById("mEspectaculo").value = lead?.Espectaculo || ESPECTACULOS[0];
+    document.getElementById("mCcaa").value = lead?.CCAA || CCAA[0];
+    document.getElementById("mFechaContacto").value = lead?.FechaContacto || todayIso();
+    document.getElementById("mFechaEvento").value = lead?.FechaEvento || "";
+    document.getElementById("mEstado").value = lead?.Estado || ESTADOS[0];
+    document.getElementById("mNotas").value = lead?.Notas || "";
+    overlay.classList.add("open");
+    document.getElementById("mNombre").focus();
+  }
+  function closeModal(){ overlay.classList.remove("open"); editingId = null; }
+  document.getElementById("btnNew").addEventListener("click", ()=> openModal(null));
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalCancel").addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeModal(); });
+  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && overlay.classList.contains("open")) closeModal(); });
+
+  document.getElementById("modalSave").addEventListener("click", async ()=>{
+    const nombre = document.getElementById("mNombre").value.trim();
+    const fechaContacto = document.getElementById("mFechaContacto").value;
+    if(!nombre){ toast("Falta el nombre del contacto", true); document.getElementById("mNombre").focus(); return; }
+    if(!fechaContacto){ toast("Falta la fecha de contacto", true); document.getElementById("mFechaContacto").focus(); return; }
+
+    const data = {
+      Nombre: nombre,
+      Telefono: document.getElementById("mTelefono").value.trim(),
+      Email: document.getElementById("mEmail").value.trim(),
+      Canal: document.getElementById("mCanal").value,
+      TipoCliente: document.getElementById("mTipo").value,
+      Espectaculo: document.getElementById("mEspectaculo").value,
+      CCAA: document.getElementById("mCcaa").value,
+      FechaContacto: fechaContacto,
+      FechaEvento: document.getElementById("mFechaEvento").value,
+      Estado: document.getElementById("mEstado").value,
+      Notas: document.getElementById("mNotas").value.trim(),
+    };
+
+    const saveBtn = document.getElementById("modalSave");
+    saveBtn.disabled = true;
+    setSync("busy");
+    try{
+      if(editingId){
+        await apiCall("update", { id: editingId, data: data });
+        toast("Contacto actualizado");
+      }else{
+        await apiCall("add", { data: data });
+        toast("Contacto guardado");
+      }
+      closeModal();
+      await refresh();
+    }catch(err){
+      console.error(err);
+      toast("No se pudo guardar. Comprueba tu conexión.", true);
+      setSync("off");
+    }finally{
+      saveBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("tbody").addEventListener("click", async (e)=>{
+    const editBtn = e.target.closest("[data-edit]");
+    const delBtn = e.target.closest("[data-del]");
+    if(editBtn){
+      const lead = leads.find(l=>l.ID === editBtn.dataset.edit);
+      if(lead) openModal(lead);
+    }
+    if(delBtn){
+      const lead = leads.find(l=>l.ID === delBtn.dataset.del);
+      if(lead && confirm(`¿Borrar el contacto de "${lead.Nombre}"? Esta acción no se puede deshacer.`)){
+        setSync("busy");
+        try{
+          await apiCall("delete", { id: lead.ID });
+          toast("Contacto borrado");
+          await refresh();
+        }catch(err){
+          console.error(err);
+          toast("No se pudo borrar el contacto", true);
+        }finally{ setSync("on"); }
+      }
+    }
+  });
+
+  /* ============ Export ============ */
+  document.getElementById("btnExport").addEventListener("click", ()=>{
+    downloadFile(JSON.stringify(leads, null, 2), `roseland-leads-${todayIso()}.json`, "application/json");
+    toast("JSON exportado");
+  });
+  document.getElementById("btnCsv").addEventListener("click", ()=>{
+    const headers = ["Fecha contacto","Nombre","Teléfono","Email","Canal","Tipo cliente","Espectáculo","Comunidad Autónoma","Fecha evento","Estado","Notas"];
+    const rows = leads.map(l=>[l.FechaContacto,l.Nombre,l.Telefono,l.Email,l.Canal,l.TipoCliente,l.Espectaculo,l.CCAA,l.FechaEvento,l.Estado,l.Notas]);
+    const csv = [headers, ...rows].map(r=> r.map(csvEscape).join(";")).join("\n");
+    downloadFile("\uFEFF"+csv, `roseland-leads-${todayIso()}.csv`, "text/csv;charset=utf-8");
+    toast("CSV exportado");
+  });
+  function csvEscape(v){
+    v = (v===undefined||v===null) ? "" : v.toString();
+    if(/[;"\n]/.test(v)) return '"' + v.replace(/"/g,'""') + '"';
+    return v;
+  }
+  function downloadFile(content, filename, mime){
+    const blob = new Blob([content], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ============ Toast / sync indicator ============ */
+  let toastTimer;
+  function toast(msg, isError){
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.toggle("error", !!isError);
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> el.classList.remove("show"), 2800);
+  }
+  function setSync(state){
+    const dot = document.getElementById("syncDot");
+    dot.className = "dot" + (state === "off" ? " off" : state === "busy" ? " busy" : "");
+  }
+  function markSyncTime(){
+    document.getElementById("lastSyncLabel").textContent = "Actualizado a las " + new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  /* ============ Refresh / polling ============ */
+  async function refresh(){
+    if(overlay.classList.contains("open")) return; // no interrumpir mientras se edita
+    setSync("busy");
+    try{
+      const json = await apiCall("list");
+      leads = json.leads || [];
+      renderAll();
+      setSync("on");
+      markSyncTime();
+    }catch(err){
+      console.error(err);
+      setSync("off");
+    }
+  }
+  document.getElementById("btnRefresh").addEventListener("click", refresh);
+  function startPolling(){
+    if(refreshTimer) return;
+    refreshTimer = setInterval(refresh, REFRESH_MS);
+  }
+  function stopPolling(){
+    clearInterval(refreshTimer);
+    refreshTimer = null;
+  }
+
+  /* ============ Login / logout ============ */
+  document.getElementById("btnLogin").addEventListener("click", doLogin);
+  document.getElementById("loginPassword").addEventListener("keydown", (e)=>{ if(e.key === "Enter") doLogin(); });
+
+  async function doLogin(){
+    const pw = document.getElementById("loginPassword").value;
+    const errBox = document.getElementById("authError");
+    errBox.classList.remove("show");
+    if(!pw){ errBox.textContent = "Escribe la contraseña."; errBox.classList.add("show"); return; }
+    const btn = document.getElementById("btnLogin");
+    btn.disabled = true; btn.textContent = "Entrando...";
+    appPassword = pw;
+    try{
+      const json = await apiCall("list");
+      leads = json.leads || [];
+      localStorage.setItem(PW_KEY, pw);
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      renderAll();
+      setSync("on");
+      markSyncTime();
+      startPolling();
+    }catch(err){
+      appPassword = "";
+      if(String(err.message) === "password"){
+        errBox.textContent = "Contraseña incorrecta.";
+      }else{
+        errBox.textContent = "No se pudo conectar. Revisa la URL de Apps Script o tu conexión.";
+      }
+      errBox.classList.add("show");
+    }finally{
+      btn.disabled = false; btn.textContent = "Entrar";
+    }
+  }
+
+  document.getElementById("btnLogout").addEventListener("click", ()=>{
+    localStorage.removeItem(PW_KEY);
+    appPassword = "";
+    leads = [];
+    stopPolling();
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("loginPassword").value = "";
+  });
+
+  /* ============ Init: try stored password ============ */
+  if(appPassword){
+    apiCall("list").then(json=>{
+      leads = json.leads || [];
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      renderAll();
+      setSync("on");
+      markSyncTime();
+      startPolling();
+    }).catch(()=>{
+      appPassword = "";
+      localStorage.removeItem(PW_KEY);
+      document.getElementById("loginScreen").classList.remove("hidden");
+    });
+  }
+}
+</script>
+</body>
+</html>
