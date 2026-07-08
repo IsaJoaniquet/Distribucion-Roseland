@@ -135,6 +135,20 @@
   .multiselect-panel label:hover{ background:#F8F3EC; }
   .multiselect-panel input[type="checkbox"]{ width:auto; accent-color:var(--rose); }
 
+  .autocomplete{ position:relative; }
+  .autocomplete-panel{
+    position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:20;
+    background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.15);
+    max-height:240px; overflow-y:auto; padding:4px;
+  }
+  .autocomplete-item{
+    padding:9px 10px; border-radius:6px; font-size:13.5px; cursor:pointer; color:var(--ink);
+  }
+  .autocomplete-item:hover, .autocomplete-item.active{ background:#F8F3EC; }
+  .autocomplete-item .place-sub{ display:block; font-size:11.5px; color:var(--ink-soft); margin-top:1px; }
+  .autocomplete-hint{ padding:8px 10px; font-size:12px; color:var(--ink-soft); }
+  .autocomplete-credit{ padding:5px 10px 2px; font-size:10.5px; color:var(--ink-soft); border-top:1px solid var(--line); margin-top:4px; }
+
   footer{ text-align:center; padding:26px; color:var(--ink-soft); font-size:12px; }
   footer a{ color:var(--rose); text-decoration:none; }
 
@@ -217,7 +231,7 @@
         <div class="field"><label>Canal</label><select id="fCanal"><option value="">Tots</option></select></div>
         <div class="field"><label>Tipus de client</label><select id="fTipo"><option value="">Tots</option></select></div>
         <div class="field"><label>Espectacle</label><select id="fEspectaculo"><option value="">Tots</option></select></div>
-        <div class="field"><label>Comunitat</label><select id="fCcaa"><option value="">Totes</option></select></div>
+        <div class="field"><label>Localitat</label><input type="text" id="fLocalidad" placeholder="Ex. Canet, Toronto..."></div>
         <div class="field"><button class="btn btn-soft" id="btnClear">Netejar filtres</button></div>
       </div>
     </section>
@@ -232,7 +246,6 @@
             <th data-sort="Estado">Estat <span class="arrow">↕</span></th>
             <th data-sort="TipoCliente">Tipus de client <span class="arrow">↕</span></th>
             <th data-sort="Espectaculo">Espectacle <span class="arrow">↕</span></th>
-            <th data-sort="CCAA">Comunitat <span class="arrow">↕</span></th>
             <th data-sort="Localidad">Localitat <span class="arrow">↕</span></th>
             <th data-sort="FechaEvento">Data esdeveniment <span class="arrow">↕</span></th>
             <th data-sort="Canal">Canal <span class="arrow">↕</span></th>
@@ -273,8 +286,13 @@
           <div class="multiselect-panel hidden" id="mEspectaculoPanel"></div>
         </div>
       </div>
-      <div class="field"><label>Comunitat Autònoma (esdeveniment)</label><select id="mCcaa"></select></div>
-      <div class="field"><label>Localitat / Municipi</label><input id="mLocalidad" type="text" placeholder="Ex. Sant Cugat del Vallès"></div>
+      <div class="field full">
+        <label>Localitat</label>
+        <div class="autocomplete" id="mLocalidadWrap">
+          <input id="mLocalidad" type="text" placeholder="Comença a escriure una ciutat... (ex. Canet de Mar, Toronto, Albacete)" autocomplete="off">
+          <div class="autocomplete-panel hidden" id="mLocalidadPanel"></div>
+        </div>
+      </div>
 
       <div class="field"><label class="req">Data de contacte</label><input id="mFechaContacto" type="date"></div>
       <div class="field"><label>Data de l'esdeveniment</label><input id="mFechaEvento" type="date"></div>
@@ -312,7 +330,6 @@ function runApp(){
   const CANALES = ["Brevo","Correu","Meta (Instagram/Facebook Ads)","WhatsApp","Persona a persona","Altre"];
   const TIPOS = ["Ajuntament","Teatre","Festival","Centre cívic","Esdeveniment","Esdeveniment corporatiu","Distribuïdora","Altre"];
   const ESPECTACULOS = ["Geometria","La Familia Tambedou","Dancing Robots","Pinocchio","Un dia","Els nens i nenes del món","Viatge al centre de la terra","Jo soc d'aquí (Sala)","Jo soc d'aquí (Carrer)","Projectes Nadal","Projectes Literaris","Festa Major","Diversos / Altre"];
-  const CCAA = ["Andalusia","Aragó","Astúries","Illes Balears","Canàries","Cantàbria","Castella-la Manxa","Castella i Lleó","Catalunya","Ceuta","Extremadura","Galícia","La Rioja","Madrid","Melilla","Múrcia","Navarra","País Basc","Comunitat Valenciana"];
   const ESTADOS = ["Nou","En conversa","Pressupost enviat","Acceptat / Confirmat","Ajornat","No respon","Cancel·lat","Descartat"];
   const ESTADO_COLOR = {
     "Nou":                {bg:"#E3F2FD", fg:"#1565C0", tab:"#64B5F6"},
@@ -370,10 +387,8 @@ function runApp(){
   fillSelect(document.getElementById("fCanal"), CANALES, "Tots");
   fillSelect(document.getElementById("fTipo"), TIPOS, "Tots");
   fillSelect(document.getElementById("fEspectaculo"), ESPECTACULOS, "Tots");
-  fillSelect(document.getElementById("fCcaa"), CCAA, "Totes");
   fillSelect(document.getElementById("mCanal"), CANALES);
   fillSelect(document.getElementById("mTipo"), TIPOS);
-  fillSelect(document.getElementById("mCcaa"), CCAA);
   fillSelect(document.getElementById("mEstado"), ESTADOS);
 
   /* ============ Multiselect: Espectacles d'interès ============ */
@@ -416,6 +431,69 @@ function runApp(){
     }
   });
 
+  /* ============ Autocompletat de localitat (OpenStreetMap Nominatim) ============ */
+  const locInput = document.getElementById("mLocalidad");
+  const locPanel = document.getElementById("mLocalidadPanel");
+  const locWrap = document.getElementById("mLocalidadWrap");
+  let locDebounce = null;
+  let locAbort = null;
+
+  locInput.addEventListener("input", ()=>{
+    const q = locInput.value.trim();
+    clearTimeout(locDebounce);
+    if(q.length < 3){ locPanel.classList.add("hidden"); locPanel.innerHTML = ""; return; }
+    locDebounce = setTimeout(()=> searchPlaces(q), 450);
+  });
+  locInput.addEventListener("focus", ()=>{
+    if(locPanel.innerHTML.trim()) locPanel.classList.remove("hidden");
+  });
+  document.addEventListener("click", (e)=>{
+    if(!locWrap.contains(e.target)) locPanel.classList.add("hidden");
+  });
+
+  async function searchPlaces(q){
+    if(locAbort) locAbort.abort();
+    locAbort = new AbortController();
+    locPanel.innerHTML = `<div class="autocomplete-hint">Cercant «${escapeHtml(q)}»…</div>`;
+    locPanel.classList.remove("hidden");
+    try{
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url, { signal: locAbort.signal, headers: { "Accept-Language": "ca" } });
+      const results = await res.json();
+      renderPlaceResults(results, q);
+    }catch(err){
+      if(err.name !== "AbortError"){
+        locPanel.innerHTML = `<div class="autocomplete-hint">No s'ha pogut cercar (comprova la connexió). Pots escriure el nom igualment.</div>`;
+      }
+    }
+  }
+
+  function renderPlaceResults(results, q){
+    locPanel.innerHTML = "";
+    if(!results || results.length === 0){
+      locPanel.innerHTML = `<div class="autocomplete-hint">Cap resultat — pots deixar el text «${escapeHtml(q)}» tal qual.</div>`;
+      return;
+    }
+    results.forEach(r=>{
+      const addr = r.address || {};
+      const main = addr.city || addr.town || addr.village || addr.municipality || addr.county || r.display_name.split(",")[0];
+      const subParts = [addr.state, addr.country].filter(Boolean);
+      const sub = subParts.join(", ");
+      const item = document.createElement("div");
+      item.className = "autocomplete-item";
+      item.innerHTML = `${escapeHtml(main)}${sub ? `<span class="place-sub">${escapeHtml(sub)}</span>` : ""}`;
+      item.addEventListener("click", ()=>{
+        locInput.value = sub ? `${main}, ${sub}` : main;
+        locPanel.classList.add("hidden");
+      });
+      locPanel.appendChild(item);
+    });
+    const credit = document.createElement("div");
+    credit.className = "autocomplete-credit";
+    credit.textContent = "Cerca de llocs © OpenStreetMap contributors";
+    locPanel.appendChild(credit);
+  }
+
   function fmtDate(iso){
     if(!iso) return "—";
     const parts = iso.split("-");
@@ -435,7 +513,7 @@ function runApp(){
       canal: document.getElementById("fCanal").value,
       tipo: document.getElementById("fTipo").value,
       espectaculo: document.getElementById("fEspectaculo").value,
-      ccaa: document.getElementById("fCcaa").value,
+      localidad: document.getElementById("fLocalidad").value.trim().toLowerCase(),
     };
   }
   function getFiltered(){
@@ -448,7 +526,7 @@ function runApp(){
         const list = (l.Espectaculo || "").split(",").map(s=>s.trim());
         if(!list.includes(f.espectaculo)) return false;
       }
-      if(f.ccaa && l.CCAA !== f.ccaa) return false;
+      if(f.localidad && !(l.Localidad || "").toLowerCase().includes(f.localidad)) return false;
       if(f.q){
         const hay = [l.Nombre,l.Telefono,l.Email,l.Localidad,l.Notas].join(" ").toLowerCase();
         if(!hay.includes(f.q)) return false;
@@ -508,7 +586,6 @@ function runApp(){
         </td>
         <td>${escapeHtml(l.TipoCliente) || '<span class="muted">—</span>'}</td>
         <td>${escapeHtml(l.Espectaculo) || '<span class="muted">—</span>'}</td>
-        <td>${escapeHtml(l.CCAA) || '<span class="muted">—</span>'}</td>
         <td>${escapeHtml(l.Localidad) || '<span class="muted">—</span>'}</td>
         <td class="mono">${fmtDate(l.FechaEvento)}</td>
         <td>${escapeHtml(l.Canal) || '<span class="muted">—</span>'}</td>
@@ -529,12 +606,13 @@ function runApp(){
       renderTable();
     });
   });
-  ["fSearch","fEstado","fCanal","fTipo","fEspectaculo","fCcaa"].forEach(id=>{
+  ["fSearch","fEstado","fCanal","fTipo","fEspectaculo","fLocalidad"].forEach(id=>{
     document.getElementById(id).addEventListener("input", renderTable);
   });
   document.getElementById("btnClear").addEventListener("click", ()=>{
     document.getElementById("fSearch").value = "";
-    ["fEstado","fCanal","fTipo","fEspectaculo","fCcaa"].forEach(id=> document.getElementById(id).value = "");
+    ["fEstado","fCanal","fTipo","fEspectaculo"].forEach(id=> document.getElementById(id).value = "");
+    document.getElementById("fLocalidad").value = "";
     renderTable();
   });
 
@@ -549,7 +627,6 @@ function runApp(){
     document.getElementById("mCanal").value = lead?.Canal || CANALES[0];
     document.getElementById("mTipo").value = lead?.TipoCliente || TIPOS[0];
     setSelectedEspectacles(lead?.Espectaculo || "");
-    document.getElementById("mCcaa").value = lead?.CCAA || CCAA[0];
     document.getElementById("mLocalidad").value = lead?.Localidad || "";
     document.getElementById("mFechaContacto").value = lead?.FechaContacto || todayIso();
     document.getElementById("mFechaEvento").value = lead?.FechaEvento || "";
@@ -558,7 +635,7 @@ function runApp(){
     overlay.classList.add("open");
     document.getElementById("mNombre").focus();
   }
-  function closeModal(){ overlay.classList.remove("open"); editingId = null; espPanel.classList.add("hidden"); }
+  function closeModal(){ overlay.classList.remove("open"); editingId = null; espPanel.classList.add("hidden"); document.getElementById("mLocalidadPanel").classList.add("hidden"); }
   document.getElementById("btnNew").addEventListener("click", ()=> openModal(null));
   document.getElementById("modalClose").addEventListener("click", closeModal);
   document.getElementById("modalCancel").addEventListener("click", closeModal);
@@ -578,7 +655,6 @@ function runApp(){
       Canal: document.getElementById("mCanal").value,
       TipoCliente: document.getElementById("mTipo").value,
       Espectaculo: selectedEspectacles.join(", "),
-      CCAA: document.getElementById("mCcaa").value,
       Localidad: document.getElementById("mLocalidad").value.trim(),
       FechaContacto: fechaContacto,
       FechaEvento: document.getElementById("mFechaEvento").value,
@@ -637,8 +713,8 @@ function runApp(){
     toast("JSON exportat");
   });
   document.getElementById("btnCsv").addEventListener("click", ()=>{
-    const headers = ["Data de contacte","Nom","Telèfon","Correu","Canal","Tipus de client","Espectacle","Comunitat Autònoma","Localitat","Data de l'esdeveniment","Estat","Notes"];
-    const rows = leads.map(l=>[l.FechaContacto,l.Nombre,l.Telefono,l.Email,l.Canal,l.TipoCliente,l.Espectaculo,l.CCAA,l.Localidad,l.FechaEvento,l.Estado,l.Notas]);
+    const headers = ["Data de contacte","Nom","Telèfon","Correu","Canal","Tipus de client","Espectacle","Localitat","Data de l'esdeveniment","Estat","Notes"];
+    const rows = leads.map(l=>[l.FechaContacto,l.Nombre,l.Telefono,l.Email,l.Canal,l.TipoCliente,l.Espectaculo,l.Localidad,l.FechaEvento,l.Estado,l.Notas]);
     const csv = [headers, ...rows].map(r=> r.map(csvEscape).join(";")).join("\n");
     downloadFile("\uFEFF"+csv, `roseland-leads-${todayIso()}.csv`, "text/csv;charset=utf-8");
     toast("CSV exportat");
