@@ -240,14 +240,14 @@
       <table>
         <thead>
           <tr>
-            <th data-sort="FechaContacto">Contacte <span class="arrow">↕</span></th>
-            <th data-sort="Nombre">Nom <span class="arrow">↕</span></th>
+            <th data-sort="DataContacte">Contacte <span class="arrow">↕</span></th>
+            <th data-sort="Nom">Nom <span class="arrow">↕</span></th>
             <th>Telèfon / Correu</th>
-            <th data-sort="Estado">Estat <span class="arrow">↕</span></th>
-            <th data-sort="TipoCliente">Tipus de client <span class="arrow">↕</span></th>
-            <th data-sort="Espectaculo">Espectacle <span class="arrow">↕</span></th>
-            <th data-sort="Localidad">Localitat <span class="arrow">↕</span></th>
-            <th data-sort="FechaEvento">Data esdeveniment <span class="arrow">↕</span></th>
+            <th data-sort="Estat">Estat <span class="arrow">↕</span></th>
+            <th data-sort="TipusClient">Tipus de client <span class="arrow">↕</span></th>
+            <th data-sort="Espectacle">Espectacle <span class="arrow">↕</span></th>
+            <th data-sort="Localitat">Localitat <span class="arrow">↕</span></th>
+            <th data-sort="DataEsdeveniment">Data esdeveniment <span class="arrow">↕</span></th>
             <th data-sort="Canal">Canal <span class="arrow">↕</span></th>
             <th>Accions</th>
           </tr>
@@ -358,7 +358,7 @@ function runApp(){
 
   let leads = [];
   let editingId = null;
-  let sortKey = "FechaContacto";
+  let sortKey = "DataContacte";
   let sortDir = "desc";
   let refreshTimer = null;
 
@@ -519,16 +519,16 @@ function runApp(){
   function getFiltered(){
     const f = currentFilters();
     let rows = leads.filter(l=>{
-      if(f.estado && normalizeEstado(l.Estado) !== f.estado) return false;
+      if(f.estado && normalizeEstado(l.Estat) !== f.estado) return false;
       if(f.canal && l.Canal !== f.canal) return false;
-      if(f.tipo && l.TipoCliente !== f.tipo) return false;
+      if(f.tipo && l.TipusClient !== f.tipo) return false;
       if(f.espectaculo){
-        const list = (l.Espectaculo || "").split(",").map(s=>s.trim());
+        const list = (l.Espectacle || "").split(",").map(s=>s.trim());
         if(!list.includes(f.espectaculo)) return false;
       }
-      if(f.localidad && !(l.Localidad || "").toLowerCase().includes(f.localidad)) return false;
+      if(f.localidad && !(l.Localitat || "").toLowerCase().includes(f.localidad)) return false;
       if(f.q){
-        const hay = [l.Nombre,l.Telefono,l.Email,l.Localidad,l.Notas].join(" ").toLowerCase();
+        const hay = [l.Nom,l.Telefon,l.Correu,l.Localitat,l.Notes].join(" ").toLowerCase();
         if(!hay.includes(f.q)) return false;
       }
       return true;
@@ -545,7 +545,7 @@ function runApp(){
     const total = leads.length;
     const counts = {};
     ESTADOS.forEach(e=> counts[e] = 0);
-    leads.forEach(l=>{ const e = normalizeEstado(l.Estado); if(counts[e] !== undefined) counts[e]++; });
+    leads.forEach(l=>{ const e = normalizeEstado(l.Estat); if(counts[e] !== undefined) counts[e]++; });
     const highlight = ["Nou","En conversa","Pressupost enviat","Acceptat / Confirmat"];
     const wrap = document.getElementById("stats");
     wrap.innerHTML = "";
@@ -571,23 +571,23 @@ function runApp(){
     }
     empty.style.display = "none";
     rows.forEach(l=>{
-      const estadoNorm = normalizeEstado(l.Estado);
+      const estadoNorm = normalizeEstado(l.Estat);
       const col = ESTADO_COLOR[estadoNorm] || {bg:"#eee",fg:"#333",tab:"#ccc"};
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="mono">${fmtDate(l.FechaContacto)}</td>
-        <td><strong>${escapeHtml(l.Nombre)}</strong></td>
+        <td class="mono">${fmtDate(l.DataContacte)}</td>
+        <td><strong>${escapeHtml(l.Nom)}</strong></td>
         <td>
-          <div>${escapeHtml(l.Telefono) || '<span class="muted">—</span>'}</div>
-          <div class="muted" style="font-size:12px;">${escapeHtml(l.Email) || ''}</div>
+          <div>${escapeHtml(l.Telefon) || '<span class="muted">—</span>'}</div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(l.Correu) || ''}</div>
         </td>
         <td class="tag-cell"><span class="status-tab" style="background:${col.tab}"></span>
           <span class="pill" style="background:${col.bg}; color:${col.fg};">${escapeHtml(estadoNorm) || 'Sense estat'}</span>
         </td>
-        <td>${escapeHtml(l.TipoCliente) || '<span class="muted">—</span>'}</td>
-        <td>${escapeHtml(l.Espectaculo) || '<span class="muted">—</span>'}</td>
-        <td>${escapeHtml(l.Localidad) || '<span class="muted">—</span>'}</td>
-        <td class="mono">${fmtDate(l.FechaEvento)}</td>
+        <td>${escapeHtml(l.TipusClient) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(l.Espectacle) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(l.Localitat) || '<span class="muted">—</span>'}</td>
+        <td class="mono">${fmtDate(l.DataEsdeveniment)}</td>
         <td>${escapeHtml(l.Canal) || '<span class="muted">—</span>'}</td>
         <td class="actions-cell">
           <button class="btn btn-soft btn-sm" data-edit="${l.ID}">Editar</button>
@@ -621,17 +621,17 @@ function runApp(){
   function openModal(lead){
     editingId = lead ? lead.ID : null;
     document.getElementById("modalTitle").textContent = lead ? "Editar contacte" : "Nou contacte";
-    document.getElementById("mNombre").value = lead?.Nombre || "";
-    document.getElementById("mTelefono").value = lead?.Telefono || "";
-    document.getElementById("mEmail").value = lead?.Email || "";
+    document.getElementById("mNombre").value = lead?.Nom || "";
+    document.getElementById("mTelefono").value = lead?.Telefon || "";
+    document.getElementById("mEmail").value = lead?.Correu || "";
     document.getElementById("mCanal").value = lead?.Canal || CANALES[0];
-    document.getElementById("mTipo").value = lead?.TipoCliente || TIPOS[0];
-    setSelectedEspectacles(lead?.Espectaculo || "");
-    document.getElementById("mLocalidad").value = lead?.Localidad || "";
-    document.getElementById("mFechaContacto").value = lead?.FechaContacto || todayIso();
-    document.getElementById("mFechaEvento").value = lead?.FechaEvento || "";
-    document.getElementById("mEstado").value = normalizeEstado(lead?.Estado) || ESTADOS[0];
-    document.getElementById("mNotas").value = lead?.Notas || "";
+    document.getElementById("mTipo").value = lead?.TipusClient || TIPOS[0];
+    setSelectedEspectacles(lead?.Espectacle || "");
+    document.getElementById("mLocalidad").value = lead?.Localitat || "";
+    document.getElementById("mFechaContacto").value = lead?.DataContacte || todayIso();
+    document.getElementById("mFechaEvento").value = lead?.DataEsdeveniment || "";
+    document.getElementById("mEstado").value = normalizeEstado(lead?.Estat) || ESTADOS[0];
+    document.getElementById("mNotas").value = lead?.Notes || "";
     overlay.classList.add("open");
     document.getElementById("mNombre").focus();
   }
@@ -649,17 +649,17 @@ function runApp(){
     if(!fechaContacto){ toast("Falta la data de contacte", true); document.getElementById("mFechaContacto").focus(); return; }
 
     const data = {
-      Nombre: nombre,
-      Telefono: document.getElementById("mTelefono").value.trim(),
-      Email: document.getElementById("mEmail").value.trim(),
+      Nom: nombre,
+      Telefon: document.getElementById("mTelefono").value.trim(),
+      Correu: document.getElementById("mEmail").value.trim(),
       Canal: document.getElementById("mCanal").value,
-      TipoCliente: document.getElementById("mTipo").value,
-      Espectaculo: selectedEspectacles.join(", "),
-      Localidad: document.getElementById("mLocalidad").value.trim(),
-      FechaContacto: fechaContacto,
-      FechaEvento: document.getElementById("mFechaEvento").value,
-      Estado: document.getElementById("mEstado").value,
-      Notas: document.getElementById("mNotas").value.trim(),
+      TipusClient: document.getElementById("mTipo").value,
+      Espectacle: selectedEspectacles.join(", "),
+      Localitat: document.getElementById("mLocalidad").value.trim(),
+      DataContacte: fechaContacto,
+      DataEsdeveniment: document.getElementById("mFechaEvento").value,
+      Estat: document.getElementById("mEstado").value,
+      Notes: document.getElementById("mNotas").value.trim(),
     };
 
     const saveBtn = document.getElementById("modalSave");
@@ -714,7 +714,7 @@ function runApp(){
   });
   document.getElementById("btnCsv").addEventListener("click", ()=>{
     const headers = ["Data de contacte","Nom","Telèfon","Correu","Canal","Tipus de client","Espectacle","Localitat","Data de l'esdeveniment","Estat","Notes"];
-    const rows = leads.map(l=>[l.FechaContacto,l.Nombre,l.Telefono,l.Email,l.Canal,l.TipoCliente,l.Espectaculo,l.Localidad,l.FechaEvento,l.Estado,l.Notas]);
+    const rows = leads.map(l=>[l.DataContacte,l.Nom,l.Telefon,l.Correu,l.Canal,l.TipusClient,l.Espectacle,l.Localitat,l.DataEsdeveniment,l.Estat,l.Notes]);
     const csv = [headers, ...rows].map(r=> r.map(csvEscape).join(";")).join("\n");
     downloadFile("\uFEFF"+csv, `roseland-leads-${todayIso()}.csv`, "text/csv;charset=utf-8");
     toast("CSV exportat");
