@@ -171,22 +171,6 @@
   </div>
 </div>
 
-<!-- ============ LOGIN SCREEN ============ -->
-<div class="center-wrap hidden" id="loginScreen">
-  <div class="auth-card">
-    <div class="auth-head">
-      <p class="brand-eyebrow">Roseland Musical</p>
-      <h1>Cuaderno de leads</h1>
-      <p>Escribe la contraseña del equipo para entrar.</p>
-    </div>
-    <div class="auth-body">
-      <div class="auth-error" id="authError"></div>
-      <div class="field"><label class="req">Contraseña del equipo</label><input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password"></div>
-      <button class="btn btn-primary btn-block" id="btnLogin" style="margin-top:6px;">Entrar</button>
-    </div>
-  </div>
-</div>
-
 <!-- ============ MAIN APP ============ -->
 <div id="appScreen" class="hidden">
   <header class="marquee">
@@ -201,7 +185,6 @@
         <button class="btn btn-ghost btn-sm" id="btnRefresh">🔄 Actualizar</button>
         <button class="btn btn-ghost btn-sm" id="btnExport">⇩ Exportar JSON</button>
         <button class="btn btn-ghost btn-sm" id="btnCsv">⇩ Exportar CSV</button>
-        <button class="btn btn-ghost btn-sm" id="btnLogout">Cerrar sesión</button>
         <button class="btn btn-primary" id="btnNew">+ Nuevo contacto</button>
       </div>
     </div>
@@ -296,7 +279,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcRxgcZmuE4Dwp
 
 const CONFIGURED = APPS_SCRIPT_URL && !APPS_SCRIPT_URL.startsWith("PEGA_AQUI");
 document.getElementById("setupScreen").classList.toggle("hidden", CONFIGURED);
-document.getElementById("loginScreen").classList.toggle("hidden", !CONFIGURED);
+document.getElementById("appScreen").classList.toggle("hidden", !CONFIGURED);
 if (CONFIGURED) runApp();
 
 function runApp(){
@@ -316,7 +299,6 @@ function runApp(){
     "Cancelado":          {bg:"#FFEBEE", fg:"#C62828", tab:"#E57373"},
     "Descartado":         {bg:"#ECEFF1", fg:"#455A64", tab:"#90A4AE"},
   };
-  const PW_KEY = "roseland_pw";
   const REFRESH_MS = 20000;
 
   let leads = [];
@@ -324,7 +306,6 @@ function runApp(){
   let sortKey = "FechaContacto";
   let sortDir = "desc";
   let refreshTimer = null;
-  let appPassword = localStorage.getItem(PW_KEY) || "";
 
   /* ============ API client ============ */
   async function apiCall(action, extra){
@@ -332,7 +313,7 @@ function runApp(){
     const res = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ action: action, password: appPassword }, extra))
+      body: JSON.stringify(Object.assign({ action: action }, extra))
     });
     if(!res.ok) throw new Error("http_" + res.status);
     const json = await res.json();
@@ -634,67 +615,9 @@ function runApp(){
     refreshTimer = null;
   }
 
-  /* ============ Login / logout ============ */
-  document.getElementById("btnLogin").addEventListener("click", doLogin);
-  document.getElementById("loginPassword").addEventListener("keydown", (e)=>{ if(e.key === "Enter") doLogin(); });
-
-  async function doLogin(){
-    const pw = document.getElementById("loginPassword").value;
-    const errBox = document.getElementById("authError");
-    errBox.classList.remove("show");
-    if(!pw){ errBox.textContent = "Escribe la contraseña."; errBox.classList.add("show"); return; }
-    const btn = document.getElementById("btnLogin");
-    btn.disabled = true; btn.textContent = "Entrando...";
-    appPassword = pw;
-    try{
-      const json = await apiCall("list");
-      leads = json.leads || [];
-      localStorage.setItem(PW_KEY, pw);
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      renderAll();
-      setSync("on");
-      markSyncTime();
-      startPolling();
-    }catch(err){
-      appPassword = "";
-      if(String(err.message) === "password"){
-        errBox.textContent = "Contraseña incorrecta.";
-      }else{
-        errBox.textContent = "No se pudo conectar. Revisa la URL de Apps Script o tu conexión.";
-      }
-      errBox.classList.add("show");
-    }finally{
-      btn.disabled = false; btn.textContent = "Entrar";
-    }
-  }
-
-  document.getElementById("btnLogout").addEventListener("click", ()=>{
-    localStorage.removeItem(PW_KEY);
-    appPassword = "";
-    leads = [];
-    stopPolling();
-    document.getElementById("appScreen").classList.add("hidden");
-    document.getElementById("loginScreen").classList.remove("hidden");
-    document.getElementById("loginPassword").value = "";
-  });
-
-  /* ============ Init: try stored password ============ */
-  if(appPassword){
-    apiCall("list").then(json=>{
-      leads = json.leads || [];
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      renderAll();
-      setSync("on");
-      markSyncTime();
-      startPolling();
-    }).catch(()=>{
-      appPassword = "";
-      localStorage.removeItem(PW_KEY);
-      document.getElementById("loginScreen").classList.remove("hidden");
-    });
-  }
+  /* ============ Init: load data straight away ============ */
+  refresh();
+  startPolling();
 }
 </script>
 </body>
