@@ -3,42 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roseland · Seguiment de leads</title>
+<title>Roseland · Leads</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌹</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --rose:#C2185B;
-    --rose-dark:#8E1246;
-    --stage:#1F1B24;
-    --cream:#FBF6EF;
-    --paper:#FFFFFF;
-    --ink:#2A2430;
-    --ink-soft:#6b6470;
-    --gold:#D9A441;
-    --line:#E8E1D8;
-    --radius:14px;
+    --rose:#C2185B; --rose-dark:#8E1246; --stage:#1F1B24; --cream:#FBF6EF; --paper:#FFFFFF;
+    --ink:#2A2430; --ink-soft:#6b6470; --gold:#D9A441; --line:#E8E1D8; --radius:14px;
     --shadow: 0 1px 2px rgba(31,27,36,.06), 0 8px 24px rgba(31,27,36,.06);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
-  body{
-    background:var(--cream);
-    color:var(--ink);
-    font-family:'Inter',system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;
-    min-height:100vh;
-  }
-  h1,h2,h3, .brand-word{ font-family:'Fraunces',serif; letter-spacing:-0.01em; }
+  body{ background:var(--cream); color:var(--ink); font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh; }
+  h1,h2,h3{ font-family:'Fraunces',serif; letter-spacing:-0.01em; }
   .mono{font-family:'JetBrains Mono',monospace;}
   .hidden{ display:none !important; }
 
   header.marquee{
-    background:
-      radial-gradient(600px 200px at 12% -20%, rgba(194,24,91,.55), transparent 60%),
-      radial-gradient(500px 220px at 90% -30%, rgba(217,164,65,.35), transparent 55%),
-      var(--stage);
+    background: radial-gradient(600px 200px at 12% -20%, rgba(194,24,91,.55), transparent 60%),
+      radial-gradient(500px 220px at 90% -30%, rgba(217,164,65,.35), transparent 55%), var(--stage);
     color:#fff; padding:28px 28px 22px; position:relative; overflow:hidden;
   }
   header.marquee::after{
@@ -52,13 +36,19 @@
   .brand-sub{ color:#cfc7d6; font-size:13.5px; margin-top:6px; max-width:540px; }
   .marquee-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
+  .lang-toggle{ display:flex; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:3px; gap:2px; }
+  .lang-btn{ border:none; background:transparent; color:#cfc7d6; font-weight:700; font-size:12px; padding:6px 12px; border-radius:999px; cursor:pointer; font-family:'Inter',sans-serif; }
+  .lang-btn.active{ background:var(--rose); color:#fff; }
+
   .user-chip{ display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:6px 12px 6px 8px; color:#fff; font-size:12.5px; }
   .dot{ width:8px; height:8px; border-radius:50%; background:#5BD88A; flex:none; }
   .dot.off{ background:#E57373; }
   .dot.busy{ background:var(--gold); animation:pulse 1s infinite; }
   @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
 
-  .btn{ appearance:none; border:1px solid transparent; cursor:pointer; font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px; padding:10px 16px; border-radius:10px; transition:transform .12s ease, box-shadow .12s ease, background .15s ease; display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+  .btn{ appearance:none; border:1px solid transparent; cursor:pointer; font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    padding:10px 16px; border-radius:10px; transition:transform .12s ease, box-shadow .12s ease, background .15s ease;
+    display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
   .btn:active{ transform:translateY(1px); }
   .btn-primary{ background:var(--rose); color:#fff; box-shadow:0 6px 16px rgba(194,24,91,.35); }
   .btn-primary:hover{ background:var(--rose-dark); }
@@ -91,7 +81,8 @@
 
   .table-wrap{ overflow-x:auto; border-radius:var(--radius); box-shadow:var(--shadow); background:var(--paper); }
   table{ width:100%; border-collapse:collapse; min-width:1100px; }
-  thead th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); padding:12px 12px; border-bottom:1px solid var(--line); background:#FAF6F0; position:sticky; top:0; cursor:pointer; user-select:none; white-space:nowrap; }
+  thead th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); padding:12px 12px; border-bottom:1px solid var(--line);
+    background:#FAF6F0; position:sticky; top:0; cursor:pointer; user-select:none; white-space:nowrap; }
   thead th:hover{ color:var(--rose); }
   thead th .arrow{ opacity:.4; margin-left:3px; }
   tbody tr{ border-bottom:1px solid var(--line); }
@@ -118,55 +109,30 @@
   .req::after{ content:" *"; color:var(--rose); }
 
   .multiselect{ position:relative; }
-  .multiselect-btn{
-    width:100%; text-align:left; font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink);
-    background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px 10px; cursor:pointer;
-  }
+  .multiselect-btn{ width:100%; text-align:left; font-family:'Inter',sans-serif; font-size:13.5px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px 10px; cursor:pointer; }
   .multiselect-btn:hover{ border-color:var(--rose); }
-  .multiselect-panel{
-    position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:20;
-    background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.15);
-    max-height:220px; overflow-y:auto; padding:6px;
-  }
-  .multiselect-panel label{
-    display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; font-size:13.5px;
-    font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink); cursor:pointer; margin:0;
-  }
+  .multiselect-panel{ position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:20; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.15); max-height:220px; overflow-y:auto; padding:6px; }
+  .multiselect-panel label{ display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; font-size:13.5px; font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink); cursor:pointer; margin:0; }
   .multiselect-panel label:hover{ background:#F8F3EC; }
   .multiselect-panel input[type="checkbox"]{ width:auto; accent-color:var(--rose); }
 
   .autocomplete{ position:relative; }
-  .autocomplete-panel{
-    position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:20;
-    background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.15);
-    max-height:240px; overflow-y:auto; padding:4px;
-  }
-  .autocomplete-item{
-    padding:9px 10px; border-radius:6px; font-size:13.5px; cursor:pointer; color:var(--ink);
-  }
-  .autocomplete-item:hover, .autocomplete-item.active{ background:#F8F3EC; }
+  .autocomplete-panel{ position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:20; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.15); max-height:240px; overflow-y:auto; padding:4px; }
+  .autocomplete-item{ padding:9px 10px; border-radius:6px; font-size:13.5px; cursor:pointer; color:var(--ink); }
+  .autocomplete-item:hover{ background:#F8F3EC; }
   .autocomplete-item .place-sub{ display:block; font-size:11.5px; color:var(--ink-soft); margin-top:1px; }
   .autocomplete-hint{ padding:8px 10px; font-size:12px; color:var(--ink-soft); }
   .autocomplete-credit{ padding:5px 10px 2px; font-size:10.5px; color:var(--ink-soft); border-top:1px solid var(--line); margin-top:4px; }
 
   footer{ text-align:center; padding:26px; color:var(--ink-soft); font-size:12px; }
-  footer a{ color:var(--rose); text-decoration:none; }
 
-  .toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--stage); color:#fff; padding:12px 20px; border-radius:10px; font-size:13.5px; box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:all .25s ease; z-index:100; }
+  .toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--stage); color:#fff; padding:12px 20px; border-radius:10px; font-size:13.5px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:all .25s ease; z-index:100; }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
   .toast.error{ background:#7A2020; }
 
   .center-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
     background: radial-gradient(700px 320px at 15% 0%, rgba(194,24,91,.35), transparent 60%), radial-gradient(600px 280px at 95% 10%, rgba(217,164,65,.25), transparent 55%), var(--stage); }
-  .auth-card{ background:var(--paper); border-radius:18px; max-width:400px; width:100%; box-shadow:0 30px 80px rgba(0,0,0,.4); overflow:hidden; }
-  .auth-head{ padding:26px 26px 18px; text-align:center; }
-  .auth-head .brand-eyebrow{ color:var(--rose); }
-  .auth-head h1{ font-size:24px; margin:4px 0 6px; color:var(--ink); }
-  .auth-head p{ color:var(--ink-soft); font-size:13px; margin:0; }
-  .auth-body{ padding:6px 26px 26px; display:flex; flex-direction:column; gap:12px; }
-  .auth-error{ background:#FDEDEB; color:#B03A2E; border:1px solid #F2C6C0; border-radius:8px; padding:9px 12px; font-size:12.5px; display:none; }
-  .auth-error.show{ display:block; }
-
   .setup-card{ background:var(--paper); border-radius:18px; max-width:640px; width:100%; box-shadow:0 30px 80px rgba(0,0,0,.4); padding:30px 32px; }
   .setup-card h1{ font-size:22px; margin:0 0 8px; }
   .setup-card p{ color:var(--ink-soft); font-size:13.5px; line-height:1.6; }
@@ -185,38 +151,34 @@
 </head>
 <body>
 
-<!-- ============ SETUP SCREEN ============ -->
 <div class="center-wrap" id="setupScreen">
   <div class="setup-card">
-    <p style="color:var(--rose); text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:600;">Roseland · Configuració</p>
-    <h1>Falta connectar la Google Sheet</h1>
-    <p>Aquesta app ja està llesta, però encara no té la URL del teu Google Apps Script configurada. És un pas únic d'uns 10 minuts — segueix la guia del <code>README.md</code> que acompanya aquesta app, resumit aquí:</p>
-    <ol>
-      <li>Crea una Google Sheet nova.</li>
-      <li>Extensions → Apps Script → enganxa el contingut de <code>Code.gs</code>.</li>
-      <li>Executa la funció <code>configurarHoja</code> una vegada.</li>
-      <li>Implementar → Nova implementació → Aplicació web (accés: Qualsevol usuari). Copia la URL.</li>
-      <li>Enganxa-la al principi de l'<code>&lt;script&gt;</code> d'aquest <code>index.html</code>, a <code>APPS_SCRIPT_URL</code>.</li>
-    </ol>
-    <p>Consulta el <strong>README.md</strong> per al pas a pas complet.</p>
+    <p style="color:var(--rose); text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:600;">Roseland · Configuració / Configuración</p>
+    <h1 id="setupTitle">Falta connectar la Google Sheet</h1>
+    <p id="setupIntro"></p>
+    <ol id="setupSteps"></ol>
+    <p id="setupOutro"></p>
   </div>
 </div>
 
-<!-- ============ MAIN APP ============ -->
 <div id="appScreen" class="hidden">
   <header class="marquee">
     <div class="marquee-inner">
       <div>
         <p class="brand-eyebrow">Roseland Musical · Barcelona</p>
-        <h1 class="brand-title">Quadern de <em>leads</em></h1>
-        <p class="brand-sub">Captació de contactes des de Brevo, Meta Ads (Instagram) i persona a persona. Dades desades a Google Sheets.</p>
+        <h1 class="brand-title" id="txtAppTitle">Quadern de <em>leads</em></h1>
+        <p class="brand-sub" id="txtAppSub"></p>
       </div>
       <div class="marquee-actions">
-        <span class="user-chip"><span class="dot" id="syncDot"></span><span class="last-sync" id="lastSyncLabel">Sense sincronitzar</span></span>
-        <button class="btn btn-ghost btn-sm" id="btnRefresh">🔄 Actualitzar</button>
-        <button class="btn btn-ghost btn-sm" id="btnExport">⇩ Exportar JSON</button>
-        <button class="btn btn-ghost btn-sm" id="btnCsv">⇩ Exportar CSV</button>
-        <button class="btn btn-primary" id="btnNew">+ Nou contacte</button>
+        <div class="lang-toggle">
+          <button class="lang-btn" id="langCA">CA</button>
+          <button class="lang-btn" id="langES">ES</button>
+        </div>
+        <span class="user-chip"><span class="dot" id="syncDot"></span><span class="last-sync" id="lastSyncLabel">—</span></span>
+        <button class="btn btn-ghost btn-sm" id="btnRefresh"></button>
+        <button class="btn btn-ghost btn-sm" id="btnExport"></button>
+        <button class="btn btn-ghost btn-sm" id="btnCsv"></button>
+        <button class="btn btn-primary" id="btnNew"></button>
       </div>
     </div>
   </header>
@@ -226,13 +188,13 @@
 
     <section class="panel">
       <div class="filters">
-        <div class="field"><label>Cerca</label><input type="text" id="fSearch" placeholder="Nom, telèfon, correu, notes..."></div>
-        <div class="field"><label>Estat</label><select id="fEstado"><option value="">Tots</option></select></div>
-        <div class="field"><label>Canal</label><select id="fCanal"><option value="">Tots</option></select></div>
-        <div class="field"><label>Tipus de client</label><select id="fTipo"><option value="">Tots</option></select></div>
-        <div class="field"><label>Espectacle</label><select id="fEspectaculo"><option value="">Tots</option></select></div>
-        <div class="field"><label>Localitat</label><input type="text" id="fLocalidad" placeholder="Ex. Canet, Toronto..."></div>
-        <div class="field"><button class="btn btn-soft" id="btnClear">Netejar filtres</button></div>
+        <div class="field"><label id="lblSearch"></label><input type="text" id="fSearch"></div>
+        <div class="field"><label id="lblFEstat"></label><select id="fEstado"></select></div>
+        <div class="field"><label id="lblFCanal"></label><select id="fCanal"></select></div>
+        <div class="field"><label id="lblFTipus"></label><select id="fTipo"></select></div>
+        <div class="field"><label id="lblFEspectacle"></label><select id="fEspectaculo"></select></div>
+        <div class="field"><label id="lblFLocalitat"></label><input type="text" id="fLocalidad"></div>
+        <div class="field"><button class="btn btn-soft" id="btnClear"></button></div>
       </div>
     </section>
 
@@ -240,71 +202,71 @@
       <table>
         <thead>
           <tr>
-            <th data-sort="DataContacte">Contacte <span class="arrow">↕</span></th>
-            <th data-sort="Nom">Nom <span class="arrow">↕</span></th>
-            <th>Telèfon / Correu</th>
-            <th data-sort="Estat">Estat <span class="arrow">↕</span></th>
-            <th data-sort="TipusClient">Tipus de client <span class="arrow">↕</span></th>
-            <th data-sort="Espectacle">Espectacle <span class="arrow">↕</span></th>
-            <th data-sort="Localitat">Localitat <span class="arrow">↕</span></th>
-            <th data-sort="DataEsdeveniment">Data esdeveniment <span class="arrow">↕</span></th>
-            <th data-sort="Canal">Canal <span class="arrow">↕</span></th>
-            <th>Accions</th>
+            <th data-sort="ContactDate"><span id="thContacte"></span> <span class="arrow">↕</span></th>
+            <th data-sort="Name"><span id="thNom"></span> <span class="arrow">↕</span></th>
+            <th><span id="thTelCorreu"></span></th>
+            <th data-sort="Status"><span id="thEstat"></span> <span class="arrow">↕</span></th>
+            <th data-sort="ClientType"><span id="thTipus"></span> <span class="arrow">↕</span></th>
+            <th data-sort="Shows"><span id="thEspectacle"></span> <span class="arrow">↕</span></th>
+            <th data-sort="Location"><span id="thLocalitat"></span> <span class="arrow">↕</span></th>
+            <th data-sort="EventDate"><span id="thDataEsdeveniment"></span> <span class="arrow">↕</span></th>
+            <th data-sort="Channel"><span id="thCanal"></span> <span class="arrow">↕</span></th>
+            <th><span id="thAccions"></span></th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
       <div class="empty-state" id="emptyState" style="display:none;">
-        <h3>Encara no hi ha contactes</h3>
-        <p>Prem «+ Nou contacte» per anotar el primer lead.</p>
+        <h3 id="emptyTitle"></h3>
+        <p id="emptyText"></p>
       </div>
     </div>
 
-    <footer>Les dades es desen en un Google Sheet compartit i s'actualitzen cada ~20 segons (o en prémer «Actualitzar»). Fes servir «Exportar JSON» de tant en tant per tenir una còpia de seguretat.</footer>
+    <footer id="txtFooter"></footer>
   </main>
 </div>
 
-<!-- Modal -->
 <div class="overlay" id="overlay">
   <div class="modal">
     <div class="modal-head">
-      <h2 id="modalTitle">Nou contacte</h2>
+      <h2 id="modalTitle"></h2>
       <button class="close" id="modalClose">&times;</button>
     </div>
     <div class="modal-body">
-      <div class="field"><label class="req">Nom</label><input id="mNombre" type="text" placeholder="Nom i cognoms / entitat"></div>
-      <div class="field"><label>Telèfon</label><input id="mTelefono" type="tel" placeholder="600 000 000"></div>
-      <div class="field full"><label>Correu electrònic</label><input id="mEmail" type="email" placeholder="contacte@exemple.com"></div>
+      <div class="field"><label class="req" id="lblNom"></label><input id="mNombre" type="text"></div>
+      <div class="field"><label id="lblTelefon"></label><input id="mTelefono" type="tel"></div>
+      <div class="field full"><label id="lblCorreu"></label><input id="mEmail" type="email"></div>
 
-      <div class="field"><label class="req">Canal d'origen</label><select id="mCanal"></select></div>
-      <div class="field"><label>Tipus de client</label><select id="mTipo"></select></div>
+      <div class="field"><label class="req" id="lblCanal"></label><select id="mCanal"></select></div>
+      <div class="field"><label id="lblTipusClient"></label><select id="mTipo"></select></div>
 
       <div class="field full">
-        <label>Espectacles d'interès</label>
+        <label id="lblEspectacles"></label>
         <div class="multiselect" id="mEspectaculoWrap">
-          <button type="button" class="multiselect-btn" id="mEspectaculoBtn">Selecciona espectacles…</button>
+          <button type="button" class="multiselect-btn" id="mEspectaculoBtn"></button>
           <div class="multiselect-panel hidden" id="mEspectaculoPanel"></div>
         </div>
       </div>
+
       <div class="field full">
-        <label>Localitat</label>
+        <label id="lblLocalitat"></label>
         <div class="autocomplete" id="mLocalidadWrap">
-          <input id="mLocalidad" type="text" placeholder="Comença a escriure una ciutat... (ex. Canet de Mar, Toronto, Albacete)" autocomplete="off">
+          <input id="mLocalidad" type="text" autocomplete="off">
           <div class="autocomplete-panel hidden" id="mLocalidadPanel"></div>
         </div>
       </div>
 
-      <div class="field"><label class="req">Data de contacte</label><input id="mFechaContacto" type="date"></div>
-      <div class="field"><label>Data de l'esdeveniment</label><input id="mFechaEvento" type="date"></div>
+      <div class="field"><label class="req" id="lblDataContacte"></label><input id="mFechaContacto" type="date"></div>
+      <div class="field"><label id="lblDataEsdeveniment"></label><input id="mFechaEvento" type="date"></div>
 
-      <div class="field"><label>Estat del contacte</label><select id="mEstado"></select></div>
+      <div class="field"><label id="lblEstat"></label><select id="mEstado"></select></div>
       <div class="field"></div>
 
-      <div class="field full"><label>Notes</label><textarea id="mNotas" rows="4" placeholder="Detalls, pressupost, propera acció..."></textarea></div>
+      <div class="field full"><label id="lblNotes"></label><textarea id="mNotas" rows="4"></textarea></div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-soft" id="modalCancel">Cancel·lar</button>
-      <button class="btn btn-primary" id="modalSave">Desar contacte</button>
+      <button class="btn btn-soft" id="modalCancel"></button>
+      <button class="btn btn-primary" id="modalSave"></button>
     </div>
   </div>
 </div>
@@ -313,54 +275,139 @@
 
 <script>
 /* ================================================================
-   1) CONFIGURACIÓ — enganxa aquí la URL del teu Apps Script Web App
-   (l'obtens a Implementar → Nova implementació).
+   1) CONFIGURACIÓ — enganxa aquí la URL del teu Apps Script Web App.
    Instruccions completes al README.md
 ================================================================ */
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcRxgcZmuE4DwptA4Zmm1DNbVbTB_2BB3zgH1RKFHfwU6vj-LkHE4HGxSPAOwk_XY/exec";
+const APPS_SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
 /* ================================================================ */
+
+/* ================================================================
+   DICCIONARI BILINGÜE (CA / ES)
+================================================================ */
+const STATUS_CODES = ["new","in_conversation","quote_sent","confirmed","postponed","no_response","cancelled","discarded"];
+const CHANNEL_CODES = ["brevo","mail","meta","whatsapp","referral","other"];
+const CLIENT_TYPE_CODES = ["city_council","theater","festival","community_center","event","corporate_event","distributor","other"];
+const SHOW_CODES = ["geometria","familia_tambedou","dancing_robots","pinocchio","un_dia","nens_i_nenes","viatge_centre_terra","jo_soc_daqui_sala","jo_soc_daqui_carrer","projectes_nadal","projectes_literaris","festa_major","other"];
+
+const STATUS_COLOR = {
+  new:              {bg:"#E3F2FD", fg:"#1565C0", tab:"#64B5F6"},
+  in_conversation:  {bg:"#FFFDE7", fg:"#8C6D1F", tab:"#FFD54F"},
+  quote_sent:       {bg:"#FFF3E0", fg:"#A85A00", tab:"#FFB74D"},
+  confirmed:        {bg:"#E8F5E9", fg:"#2E7D32", tab:"#81C784"},
+  postponed:        {bg:"#F3E5F5", fg:"#6A1B9A", tab:"#BA68C8"},
+  no_response:      {bg:"#F5F5F5", fg:"#616161", tab:"#BDBDBD"},
+  cancelled:        {bg:"#FFEBEE", fg:"#C62828", tab:"#E57373"},
+  discarded:        {bg:"#ECEFF1", fg:"#455A64", tab:"#90A4AE"},
+};
+
+const DICT = {
+  ca: {
+    appTitle: "Quadern de <em>leads</em>",
+    appSub: "Captació de contactes des de Brevo, Meta Ads (Instagram) i persona a persona. Dades desades a Google Sheets.",
+    refresh: "🔄 Actualitzar", exportJson: "⇩ Exportar JSON", exportCsv: "⇩ Exportar CSV", newContact: "+ Nou contacte",
+    search: "Cerca", searchPh: "Nom, telèfon, correu, notes...",
+    fEstat: "Estat", fCanal: "Canal", fTipus: "Tipus de client", fEspectacle: "Espectacle", fLocalitat: "Localitat", fLocalitatPh: "Ex. Canet, Toronto...",
+    all: "Tots", allF: "Totes", clearFilters: "Netejar filtres",
+    thContacte: "Contacte", thNom: "Nom", thTelCorreu: "Telèfon / Correu", thEstat: "Estat", thTipus: "Tipus de client",
+    thEspectacle: "Espectacle", thLocalitat: "Localitat", thDataEsdeveniment: "Data esdeveniment", thCanal: "Canal", thAccions: "Accions",
+    emptyTitleNone: "Encara no hi ha contactes", emptyTextNone: "Prem «+ Nou contacte» per anotar el primer lead.",
+    emptyTitleFiltered: "Sense resultats", emptyTextFiltered: "Prova de netejar o canviar els filtres.",
+    footer: "Les dades es desen en un Google Sheet compartit i s'actualitzen cada ~20 segons (o en prémer «Actualitzar»). Fes servir «Exportar JSON» de tant en tant per tenir una còpia de seguretat.",
+    modalNew: "Nou contacte", modalEdit: "Editar contacte",
+    lblNom: "Nom", lblTelefon: "Telèfon", lblCorreu: "Correu electrònic", lblCanal: "Canal d'origen", lblTipusClient: "Tipus de client",
+    lblEspectacles: "Espectacles d'interès", selectShows: "Selecciona espectacles…",
+    lblLocalitat: "Localitat", localitatPh: "Comença a escriure una ciutat... (ex. Canet de Mar, Toronto, Albacete)",
+    lblDataContacte: "Data de contacte", lblDataEsdeveniment: "Data de l'esdeveniment", lblEstat: "Estat del contacte", lblNotes: "Notes",
+    cancel: "Cancel·lar", save: "Desar contacte",
+    editBtn: "Editar", delBtn: "Esborrar",
+    confirmDelete: n => `Vols esborrar el contacte de "${n}"? Aquesta acció no es pot desfer.`,
+    toastNoName: "Falta el nom del contacte", toastNoDate: "Falta la data de contacte",
+    toastUpdated: "Contacte actualitzat", toastSaved: "Contacte desat", toastSaveError: "No s'ha pogut desar. Comprova la connexió.",
+    toastDeleted: "Contacte esborrat", toastDeleteError: "No s'ha pogut esborrar el contacte",
+    toastJsonOk: "JSON exportat", toastCsvOk: "CSV exportat",
+    noSync: "Sense sincronitzar", syncedAt: t => `Actualitzat a les ${t}`,
+    noStatus: "Sense estat",
+    searching: q => `Cercant «${q}»…`, noResults: q => `Cap resultat — pots deixar el text «${q}» tal qual.`,
+    searchError: "No s'ha pogut cercar (comprova la connexió). Pots escriure el nom igualment.",
+    osmCredit: "Cerca de llocs © OpenStreetMap contributors",
+    totalContacts: "Total de contactes",
+    setupTitle: "Falta connectar la Google Sheet",
+    setupIntro: "Aquesta app ja està llesta, però encara no té la URL del teu Google Apps Script configurada. És un pas únic d'uns 10 minuts — segueix la guia del README.md que acompanya aquesta app, resumit aquí:",
+    setupSteps: ["Crea una Google Sheet nova.","Extensions → Apps Script → enganxa el contingut de Code.gs.","Executa la funció configurarHoja una vegada.","Implementar → Nova implementació → Aplicació web (accés: Qualsevol usuari). Copia la URL.","Enganxa-la al principi de l'script d'aquest index.html, a APPS_SCRIPT_URL."],
+    setupOutro: "Consulta el README.md per al pas a pas complet.",
+    csvHeaders: ["Data de contacte","Nom","Telèfon","Correu","Canal","Tipus de client","Espectacle","Localitat","Data de l'esdeveniment","Estat","Notes"],
+    statusLabels: {new:"Nou", in_conversation:"En conversa", quote_sent:"Pressupost enviat", confirmed:"Acceptat / Confirmat", postponed:"Ajornat", no_response:"No respon", cancelled:"Cancel·lat", discarded:"Descartat"},
+    channelLabels: {brevo:"Brevo", mail:"Correu", meta:"Meta (Instagram/Facebook Ads)", whatsapp:"WhatsApp", referral:"Persona a persona", other:"Altre"},
+    clientTypeLabels: {city_council:"Ajuntament", theater:"Teatre", festival:"Festival", community_center:"Centre cívic", event:"Esdeveniment", corporate_event:"Esdeveniment corporatiu", distributor:"Distribuïdora", other:"Altre"},
+    showLabels: {geometria:"Geometria", familia_tambedou:"La Familia Tambedou", dancing_robots:"Dancing Robots", pinocchio:"Pinocchio", un_dia:"Un dia", nens_i_nenes:"Els nens i nenes del món", viatge_centre_terra:"Viatge al centre de la terra", jo_soc_daqui_sala:"Jo soc d'aquí (Sala)", jo_soc_daqui_carrer:"Jo soc d'aquí (Carrer)", projectes_nadal:"Projectes Nadal", projectes_literaris:"Projectes Literaris", festa_major:"Festa Major", other:"Diversos / Altre"},
+  },
+  es: {
+    appTitle: "Cuaderno de <em>leads</em>",
+    appSub: "Captación de contactos desde Brevo, Meta Ads (Instagram) y persona a persona. Datos guardados en Google Sheets.",
+    refresh: "🔄 Actualizar", exportJson: "⇩ Exportar JSON", exportCsv: "⇩ Exportar CSV", newContact: "+ Nuevo contacto",
+    search: "Buscar", searchPh: "Nombre, teléfono, email, notas...",
+    fEstat: "Estado", fCanal: "Canal", fTipus: "Tipo de cliente", fEspectacle: "Espectáculo", fLocalitat: "Localidad", fLocalitatPh: "Ej. Canet, Toronto...",
+    all: "Todos", allF: "Todas", clearFilters: "Limpiar filtros",
+    thContacte: "Contacto", thNom: "Nombre", thTelCorreu: "Teléfono / Email", thEstat: "Estado", thTipus: "Tipo de cliente",
+    thEspectacle: "Espectáculo", thLocalitat: "Localidad", thDataEsdeveniment: "Fecha evento", thCanal: "Canal", thAccions: "Acciones",
+    emptyTitleNone: "Todavía no hay contactos", emptyTextNone: "Pulsa «+ Nuevo contacto» para anotar el primer lead.",
+    emptyTitleFiltered: "Sin resultados", emptyTextFiltered: "Prueba a limpiar o cambiar los filtros.",
+    footer: "Los datos se guardan en una Google Sheet compartida y se actualizan cada ~20 segundos (o al pulsar «Actualizar»). Usa «Exportar JSON» de vez en cuando para tener una copia de seguridad.",
+    modalNew: "Nuevo contacto", modalEdit: "Editar contacto",
+    lblNom: "Nombre", lblTelefon: "Teléfono", lblCorreu: "Email", lblCanal: "Canal de origen", lblTipusClient: "Tipo de cliente",
+    lblEspectacles: "Espectáculos de interés", selectShows: "Selecciona espectáculos…",
+    lblLocalitat: "Localidad", localitatPh: "Empieza a escribir una ciudad... (ej. Canet de Mar, Toronto, Albacete)",
+    lblDataContacte: "Fecha de contacto", lblDataEsdeveniment: "Fecha del evento", lblEstat: "Estado del contacto", lblNotes: "Notas",
+    cancel: "Cancelar", save: "Guardar contacto",
+    editBtn: "Editar", delBtn: "Borrar",
+    confirmDelete: n => `¿Borrar el contacto de "${n}"? Esta acción no se puede deshacer.`,
+    toastNoName: "Falta el nombre del contacto", toastNoDate: "Falta la fecha de contacto",
+    toastUpdated: "Contacto actualizado", toastSaved: "Contacto guardado", toastSaveError: "No se pudo guardar. Comprueba la conexión.",
+    toastDeleted: "Contacto borrado", toastDeleteError: "No se pudo borrar el contacto",
+    toastJsonOk: "JSON exportado", toastCsvOk: "CSV exportado",
+    noSync: "Sin sincronizar", syncedAt: t => `Actualizado a las ${t}`,
+    noStatus: "Sin estado",
+    searching: q => `Buscando «${q}»…`, noResults: q => `Sin resultados — puedes dejar el texto «${q}» tal cual.`,
+    searchError: "No se pudo buscar (comprueba la conexión). Puedes escribir el nombre igualmente.",
+    osmCredit: "Búsqueda de lugares © OpenStreetMap contributors",
+    totalContacts: "Total de contactos",
+    setupTitle: "Falta conectar la Google Sheet",
+    setupIntro: "Esta app ya está lista, pero aún no tiene la URL de tu Google Apps Script configurada. Es un paso único de unos 10 minutos — sigue la guía del README.md que acompaña esta app, resumido aquí:",
+    setupSteps: ["Crea una Google Sheet nueva.","Extensiones → Apps Script → pega el contenido de Code.gs.","Ejecuta la función configurarHoja una vez.","Implementar → Nueva implementación → Aplicación web (acceso: Cualquier usuario). Copia la URL.","Pégala al principio del script de este index.html, en APPS_SCRIPT_URL."],
+    setupOutro: "Consulta el README.md para el paso a paso completo.",
+    csvHeaders: ["Fecha de contacto","Nombre","Teléfono","Email","Canal","Tipo de cliente","Espectáculo","Localidad","Fecha del evento","Estado","Notas"],
+    statusLabels: {new:"Nuevo", in_conversation:"En conversación", quote_sent:"Presupuesto enviado", confirmed:"Aceptado / Confirmado", postponed:"Pospuesto", no_response:"No responde", cancelled:"Cancelado", discarded:"Descartado"},
+    channelLabels: {brevo:"Brevo", mail:"Mail", meta:"Meta (Instagram/Facebook Ads)", whatsapp:"WhatsApp", referral:"Persona a persona", other:"Otro"},
+    clientTypeLabels: {city_council:"Ayuntamiento", theater:"Teatro", festival:"Festival", community_center:"Centro cívico", event:"Evento", corporate_event:"Evento corporativo", distributor:"Distribuidora", other:"Otro"},
+    showLabels: {geometria:"Geometria", familia_tambedou:"La Familia Tambedou", dancing_robots:"Dancing Robots", pinocchio:"Pinocchio", un_dia:"Un dia", nens_i_nenes:"Els nens i nenes del món", viatge_centre_terra:"Viatge al centre de la terra", jo_soc_daqui_sala:"Jo soc d'aquí (Sala)", jo_soc_daqui_carrer:"Jo soc d'aquí (Carrer)", projectes_nadal:"Proyectos Navidad", projectes_literaris:"Proyectos Literarios", festa_major:"Fiesta Mayor", other:"Varios / Otro"},
+  }
+};
 
 const CONFIGURED = APPS_SCRIPT_URL && !APPS_SCRIPT_URL.startsWith("PEGA_AQUI");
 document.getElementById("setupScreen").classList.toggle("hidden", CONFIGURED);
 document.getElementById("appScreen").classList.toggle("hidden", !CONFIGURED);
-if (CONFIGURED) runApp();
+
+if (!CONFIGURED) {
+  document.getElementById("setupTitle").textContent = DICT.ca.setupTitle + " / " + DICT.es.setupTitle;
+  document.getElementById("setupIntro").textContent = DICT.ca.setupIntro;
+  document.getElementById("setupSteps").innerHTML = DICT.ca.setupSteps.map(s=>`<li>${s}</li>`).join("");
+  document.getElementById("setupOutro").textContent = DICT.ca.setupOutro;
+} else {
+  runApp();
+}
 
 function runApp(){
 
-  const CANALES = ["Brevo","Correu","Meta (Instagram/Facebook Ads)","WhatsApp","Persona a persona","Altre"];
-  const TIPOS = ["Ajuntament","Teatre","Festival","Centre cívic","Esdeveniment","Esdeveniment corporatiu","Distribuïdora","Altre"];
-  const ESPECTACULOS = ["Geometria","La Familia Tambedou","Dancing Robots","Pinocchio","Un dia","Els nens i nenes del món","Viatge al centre de la terra","Jo soc d'aquí (Sala)","Jo soc d'aquí (Carrer)","Projectes Nadal","Projectes Literaris","Festa Major","Diversos / Altre"];
-  const ESTADOS = ["Nou","En conversa","Pressupost enviat","Acceptat / Confirmat","Ajornat","No respon","Cancel·lat","Descartat"];
-  const ESTADO_COLOR = {
-    "Nou":                {bg:"#E3F2FD", fg:"#1565C0", tab:"#64B5F6"},
-    "En conversa":        {bg:"#FFFDE7", fg:"#8C6D1F", tab:"#FFD54F"},
-    "Pressupost enviat":  {bg:"#FFF3E0", fg:"#A85A00", tab:"#FFB74D"},
-    "Acceptat / Confirmat":{bg:"#E8F5E9", fg:"#2E7D32", tab:"#81C784"},
-    "Ajornat":            {bg:"#F3E5F5", fg:"#6A1B9A", tab:"#BA68C8"},
-    "No respon":          {bg:"#F5F5F5", fg:"#616161", tab:"#BDBDBD"},
-    "Cancel·lat":         {bg:"#FFEBEE", fg:"#C62828", tab:"#E57373"},
-    "Descartat":          {bg:"#ECEFF1", fg:"#455A64", tab:"#90A4AE"},
-  };
-  // Contactes antics creats abans de traduir l'app encara tenen l'estat desat
-  // en castellà — els traduïm "al vol" perquè es coloregin i comptin bé.
-  const ESTADO_ALIASES = {
-    "Nuevo": "Nou",
-    "En conversación": "En conversa",
-    "Presupuesto enviado": "Pressupost enviat",
-    "Aceptado / Confirmado": "Acceptat / Confirmat",
-    "Pospuesto": "Ajornat",
-    "No responde": "No respon",
-    "Cancelado": "Cancel·lat",
-    "Descartado": "Descartat",
-  };
-  function normalizeEstado(v){ return ESTADO_ALIASES[v] || v; }
-  const REFRESH_MS = 20000;
+  const LANG_KEY = "roseland_lang";
+  let lang = localStorage.getItem(LANG_KEY) || "ca";
+  function t(key){ return DICT[lang][key]; }
 
   let leads = [];
   let editingId = null;
-  let sortKey = "DataContacte";
+  let sortKey = "ContactDate";
   let sortDir = "desc";
   let refreshTimer = null;
+  const REFRESH_MS = 20000;
 
   /* ============ API client ============ */
   async function apiCall(action, extra){
@@ -372,47 +419,341 @@ function runApp(){
     });
     if(!res.ok) throw new Error("http_" + res.status);
     const json = await res.json();
-    if(!json.ok){
-      throw new Error(json.error || "error_desconocido");
-    }
+    if(!json.ok) throw new Error(json.error || "unknown_error");
     return json;
   }
 
-  function fillSelect(el, values, withAll){
-    el.innerHTML = "";
-    if(withAll){ const o=document.createElement("option"); o.value=""; o.textContent = withAll; el.appendChild(o); }
-    values.forEach(v=>{ const o = document.createElement("option"); o.value=v; o.textContent=v; el.appendChild(o); });
+  function escapeHtml(s){
+    if(s===undefined || s===null) return "";
+    return s.toString().replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
-  fillSelect(document.getElementById("fEstado"), ESTADOS, "Tots");
-  fillSelect(document.getElementById("fCanal"), CANALES, "Tots");
-  fillSelect(document.getElementById("fTipo"), TIPOS, "Tots");
-  fillSelect(document.getElementById("fEspectaculo"), ESPECTACULOS, "Tots");
-  fillSelect(document.getElementById("mCanal"), CANALES);
-  fillSelect(document.getElementById("mTipo"), TIPOS);
-  fillSelect(document.getElementById("mEstado"), ESTADOS);
+  function fmtDate(iso){
+    if(!iso) return "—";
+    const parts = iso.split("-");
+    if(parts.length !== 3) return iso;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  function todayIso(){ return new Date().toISOString().slice(0,10); }
 
-  /* ============ Multiselect: Espectacles d'interès ============ */
+  /* ============ Fill selects from codes + current language ============ */
+  function fillCodeSelect(el, codes, dictKey, withAllKey){
+    const cur = el.value;
+    el.innerHTML = "";
+    if(withAllKey){ const o=document.createElement("option"); o.value=""; o.textContent = t(withAllKey); el.appendChild(o); }
+    codes.forEach(code=>{
+      const o = document.createElement("option");
+      o.value = code; o.textContent = t(dictKey)[code];
+      el.appendChild(o);
+    });
+    if(cur) el.value = cur;
+  }
+
+  /* ============ Static UI text ============ */
+  function applyStaticText(){
+    document.getElementById("txtAppTitle").innerHTML = t("appTitle");
+    document.getElementById("txtAppSub").textContent = t("appSub");
+    document.getElementById("btnRefresh").textContent = t("refresh");
+    document.getElementById("btnExport").textContent = t("exportJson");
+    document.getElementById("btnCsv").textContent = t("exportCsv");
+    document.getElementById("btnNew").textContent = t("newContact");
+    document.getElementById("lblSearch").textContent = t("search");
+    document.getElementById("fSearch").placeholder = t("searchPh");
+    document.getElementById("lblFEstat").textContent = t("fEstat");
+    document.getElementById("lblFCanal").textContent = t("fCanal");
+    document.getElementById("lblFTipus").textContent = t("fTipus");
+    document.getElementById("lblFEspectacle").textContent = t("fEspectacle");
+    document.getElementById("lblFLocalitat").textContent = t("fLocalitat");
+    document.getElementById("fLocalidad").placeholder = t("fLocalitatPh");
+    document.getElementById("btnClear").textContent = t("clearFilters");
+    document.getElementById("thContacte").textContent = t("thContacte");
+    document.getElementById("thNom").textContent = t("thNom");
+    document.getElementById("thTelCorreu").textContent = t("thTelCorreu");
+    document.getElementById("thEstat").textContent = t("thEstat");
+    document.getElementById("thTipus").textContent = t("thTipus");
+    document.getElementById("thEspectacle").textContent = t("thEspectacle");
+    document.getElementById("thLocalitat").textContent = t("thLocalitat");
+    document.getElementById("thDataEsdeveniment").textContent = t("thDataEsdeveniment");
+    document.getElementById("thCanal").textContent = t("thCanal");
+    document.getElementById("thAccions").textContent = t("thAccions");
+    document.getElementById("txtFooter").textContent = t("footer");
+    document.getElementById("lblNom").textContent = t("lblNom");
+    document.getElementById("lblTelefon").textContent = t("lblTelefon");
+    document.getElementById("lblCorreu").textContent = t("lblCorreu");
+    document.getElementById("lblCanal").textContent = t("lblCanal");
+    document.getElementById("lblTipusClient").textContent = t("lblTipusClient");
+    document.getElementById("lblEspectacles").textContent = t("lblEspectacles");
+    document.getElementById("lblLocalitat").textContent = t("lblLocalitat");
+    document.getElementById("mLocalidad").placeholder = t("localitatPh");
+    document.getElementById("lblDataContacte").textContent = t("lblDataContacte");
+    document.getElementById("lblDataEsdeveniment").textContent = t("lblDataEsdeveniment");
+    document.getElementById("lblEstat").textContent = t("lblEstat");
+    document.getElementById("lblNotes").textContent = t("lblNotes");
+    document.getElementById("modalCancel").textContent = t("cancel");
+    document.getElementById("modalSave").textContent = t("save");
+    document.getElementById("langCA").classList.toggle("active", lang==="ca");
+    document.getElementById("langES").classList.toggle("active", lang==="es");
+    updateEspBtnLabel();
+    if(!document.getElementById("lastSyncLabel").dataset.synced){
+      document.getElementById("lastSyncLabel").textContent = t("noSync");
+    }
+  }
+
+  function fillAllSelects(){
+    fillCodeSelect(document.getElementById("fEstado"), STATUS_CODES, "statusLabels", "all");
+    fillCodeSelect(document.getElementById("fCanal"), CHANNEL_CODES, "channelLabels", "all");
+    fillCodeSelect(document.getElementById("fTipo"), CLIENT_TYPE_CODES, "clientTypeLabels", "all");
+    fillCodeSelect(document.getElementById("fEspectaculo"), SHOW_CODES, "showLabels", "all");
+    fillCodeSelect(document.getElementById("mCanal"), CHANNEL_CODES, "channelLabels", null);
+    fillCodeSelect(document.getElementById("mTipo"), CLIENT_TYPE_CODES, "clientTypeLabels", null);
+    fillCodeSelect(document.getElementById("mEstado"), STATUS_CODES, "statusLabels", null);
+    rebuildEspPanel();
+  }
+
+  function setLang(newLang){
+    lang = newLang;
+    localStorage.setItem(LANG_KEY, lang);
+    applyStaticText();
+    fillAllSelects();
+    renderAll();
+  }
+  document.getElementById("langCA").addEventListener("click", ()=> setLang("ca"));
+  document.getElementById("langES").addEventListener("click", ()=> setLang("es"));
+
+  /* ============ Filters ============ */
+  function currentFilters(){
+    return {
+      q: document.getElementById("fSearch").value.trim().toLowerCase(),
+      estado: document.getElementById("fEstado").value,
+      canal: document.getElementById("fCanal").value,
+      tipo: document.getElementById("fTipo").value,
+      espectaculo: document.getElementById("fEspectaculo").value,
+      localidad: document.getElementById("fLocalidad").value.trim().toLowerCase(),
+    };
+  }
+  function getFiltered(){
+    const f = currentFilters();
+    let rows = leads.filter(l=>{
+      if(f.estado && l.Status !== f.estado) return false;
+      if(f.canal && l.Channel !== f.canal) return false;
+      if(f.tipo && l.ClientType !== f.tipo) return false;
+      if(f.espectaculo){
+        const list = (l.Shows || "").split(",").map(s=>s.trim());
+        if(!list.includes(f.espectaculo)) return false;
+      }
+      if(f.localidad && !(l.Location || "").toLowerCase().includes(f.localidad)) return false;
+      if(f.q){
+        const hay = [l.Name,l.Phone,l.Email,l.Location,l.Notes].join(" ").toLowerCase();
+        if(!hay.includes(f.q)) return false;
+      }
+      return true;
+    });
+    rows.sort((a,b)=>{
+      let va = a[sortKey] || "", vb = b[sortKey] || "";
+      let cmp = va.toString().localeCompare(vb.toString(), lang);
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return rows;
+  }
+
+  document.querySelectorAll("thead th[data-sort]").forEach(th=>{
+    th.addEventListener("click", ()=>{
+      const key = th.dataset.sort;
+      if(sortKey === key){ sortDir = sortDir === "asc" ? "desc" : "asc"; } else { sortKey = key; sortDir = "asc"; }
+      renderTable();
+    });
+  });
+  ["fSearch","fEstado","fCanal","fTipo","fEspectaculo","fLocalidad"].forEach(id=>{
+    document.getElementById(id).addEventListener("input", renderTable);
+  });
+  document.getElementById("btnClear").addEventListener("click", ()=>{
+    document.getElementById("fSearch").value = "";
+    document.getElementById("fLocalidad").value = "";
+    ["fEstado","fCanal","fTipo","fEspectaculo"].forEach(id=> document.getElementById(id).value = "");
+    renderTable();
+  });
+
+  /* ============ Render ============ */
+  function renderStats(){
+    const total = leads.length;
+    const counts = {};
+    STATUS_CODES.forEach(c=> counts[c]=0);
+    leads.forEach(l=>{ if(counts[l.Status] !== undefined) counts[l.Status]++; });
+    const highlight = ["new","in_conversation","quote_sent","confirmed"];
+    const wrap = document.getElementById("stats");
+    wrap.innerHTML = "";
+    const cards = [[t("totalContacts"), total]].concat(highlight.map(c=>[t("statusLabels")[c], counts[c]]));
+    cards.forEach(([label,num])=>{
+      const div = document.createElement("div");
+      div.className = "stat-card";
+      div.innerHTML = `<div class="stat-num">${num}</div><div class="stat-label">${escapeHtml(label)}</div>`;
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderTable(){
+    const rows = getFiltered();
+    const tbody = document.getElementById("tbody");
+    const empty = document.getElementById("emptyState");
+    tbody.innerHTML = "";
+    if(rows.length === 0){
+      empty.style.display = "block";
+      document.getElementById("emptyTitle").textContent = leads.length === 0 ? t("emptyTitleNone") : t("emptyTitleFiltered");
+      document.getElementById("emptyText").textContent = leads.length === 0 ? t("emptyTextNone") : t("emptyTextFiltered");
+      return;
+    }
+    empty.style.display = "none";
+    rows.forEach(l=>{
+      const col = STATUS_COLOR[l.Status] || {bg:"#eee",fg:"#333",tab:"#ccc"};
+      const statusLabel = t("statusLabels")[l.Status] || t("noStatus");
+      const showsList = (l.Shows || "").split(",").map(s=>s.trim()).filter(Boolean).map(c=> t("showLabels")[c] || c).join(", ");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="mono">${fmtDate(l.ContactDate)}</td>
+        <td><strong>${escapeHtml(l.Name)}</strong></td>
+        <td>
+          <div>${escapeHtml(l.Phone) || '<span class="muted">—</span>'}</div>
+          <div class="muted" style="font-size:12px;">${escapeHtml(l.Email) || ''}</div>
+        </td>
+        <td class="tag-cell"><span class="status-tab" style="background:${col.tab}"></span>
+          <span class="pill" style="background:${col.bg}; color:${col.fg};">${escapeHtml(statusLabel)}</span>
+        </td>
+        <td>${escapeHtml(t("clientTypeLabels")[l.ClientType]) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(showsList) || '<span class="muted">—</span>'}</td>
+        <td>${escapeHtml(l.Location) || '<span class="muted">—</span>'}</td>
+        <td class="mono">${fmtDate(l.EventDate)}</td>
+        <td>${escapeHtml(t("channelLabels")[l.Channel]) || '<span class="muted">—</span>'}</td>
+        <td class="actions-cell">
+          <button class="btn btn-soft btn-sm" data-edit="${l.ID}">${t("editBtn")}</button>
+          <button class="btn btn-danger btn-sm" data-del="${l.ID}">${t("delBtn")}</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  function renderAll(){ renderStats(); renderTable(); }
+
+  /* ============ Modal ============ */
+  const overlay = document.getElementById("overlay");
+  function openModal(lead){
+    editingId = lead ? lead.ID : null;
+    document.getElementById("modalTitle").textContent = lead ? t("modalEdit") : t("modalNew");
+    document.getElementById("mNombre").value = lead?.Name || "";
+    document.getElementById("mTelefono").value = lead?.Phone || "";
+    document.getElementById("mEmail").value = lead?.Email || "";
+    document.getElementById("mCanal").value = lead?.Channel || CHANNEL_CODES[0];
+    document.getElementById("mTipo").value = lead?.ClientType || CLIENT_TYPE_CODES[0];
+    setSelectedEspectacles(lead?.Shows || "");
+    document.getElementById("mLocalidad").value = lead?.Location || "";
+    document.getElementById("mFechaContacto").value = lead?.ContactDate || todayIso();
+    document.getElementById("mFechaEvento").value = lead?.EventDate || "";
+    document.getElementById("mEstado").value = lead?.Status || STATUS_CODES[0];
+    document.getElementById("mNotas").value = lead?.Notes || "";
+    overlay.classList.add("open");
+    document.getElementById("mNombre").focus();
+  }
+  function closeModal(){
+    overlay.classList.remove("open"); editingId = null;
+    espPanel.classList.add("hidden");
+    document.getElementById("mLocalidadPanel").classList.add("hidden");
+  }
+  document.getElementById("btnNew").addEventListener("click", ()=> openModal(null));
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalCancel").addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeModal(); });
+  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && overlay.classList.contains("open")) closeModal(); });
+
+  document.getElementById("modalSave").addEventListener("click", async ()=>{
+    const nombre = document.getElementById("mNombre").value.trim();
+    const fechaContacto = document.getElementById("mFechaContacto").value;
+    if(!nombre){ toast(t("toastNoName"), true); document.getElementById("mNombre").focus(); return; }
+    if(!fechaContacto){ toast(t("toastNoDate"), true); document.getElementById("mFechaContacto").focus(); return; }
+
+    const data = {
+      Name: nombre,
+      Phone: document.getElementById("mTelefono").value.trim(),
+      Email: document.getElementById("mEmail").value.trim(),
+      Channel: document.getElementById("mCanal").value,
+      ClientType: document.getElementById("mTipo").value,
+      Shows: selectedEspectacles.join(", "),
+      Location: document.getElementById("mLocalidad").value.trim(),
+      ContactDate: fechaContacto,
+      EventDate: document.getElementById("mFechaEvento").value,
+      Status: document.getElementById("mEstado").value,
+      Notes: document.getElementById("mNotas").value.trim(),
+    };
+
+    const saveBtn = document.getElementById("modalSave");
+    saveBtn.disabled = true;
+    setSync("busy");
+    try{
+      if(editingId){
+        await apiCall("update", { id: editingId, data: data });
+        toast(t("toastUpdated"));
+      }else{
+        await apiCall("add", { data: data });
+        toast(t("toastSaved"));
+      }
+      closeModal();
+      await refresh();
+    }catch(err){
+      console.error(err);
+      toast(t("toastSaveError"), true);
+      setSync("off");
+    }finally{
+      saveBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("tbody").addEventListener("click", async (e)=>{
+    const editBtn = e.target.closest("[data-edit]");
+    const delBtn = e.target.closest("[data-del]");
+    if(editBtn){
+      const lead = leads.find(l=>l.ID === editBtn.dataset.edit);
+      if(lead) openModal(lead);
+    }
+    if(delBtn){
+      const lead = leads.find(l=>l.ID === delBtn.dataset.del);
+      if(lead && confirm(t("confirmDelete")(lead.Name))){
+        setSync("busy");
+        try{
+          await apiCall("delete", { id: lead.ID });
+          toast(t("toastDeleted"));
+          await refresh();
+        }catch(err){
+          console.error(err);
+          toast(t("toastDeleteError"), true);
+        }finally{ setSync("on"); }
+      }
+    }
+  });
+
+  /* ============ Multiselect: Espectacles ============ */
   let selectedEspectacles = [];
   const espPanel = document.getElementById("mEspectaculoPanel");
   const espBtn = document.getElementById("mEspectaculoBtn");
-  ESPECTACULOS.forEach(v=>{
-    const label = document.createElement("label");
-    const cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.value = v;
-    cb.addEventListener("change", ()=>{
-      if(cb.checked){ if(!selectedEspectacles.includes(v)) selectedEspectacles.push(v); }
-      else{ selectedEspectacles = selectedEspectacles.filter(x=>x!==v); }
-      updateEspBtnLabel();
+  function rebuildEspPanel(){
+    const prevSelected = selectedEspectacles.slice();
+    espPanel.innerHTML = "";
+    SHOW_CODES.forEach(code=>{
+      const label = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = code;
+      cb.checked = prevSelected.includes(code);
+      cb.addEventListener("change", ()=>{
+        if(cb.checked){ if(!selectedEspectacles.includes(code)) selectedEspectacles.push(code); }
+        else{ selectedEspectacles = selectedEspectacles.filter(x=>x!==code); }
+        updateEspBtnLabel();
+      });
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(t("showLabels")[code]));
+      espPanel.appendChild(label);
     });
-    label.appendChild(cb);
-    label.appendChild(document.createTextNode(v));
-    espPanel.appendChild(label);
-  });
+  }
   function updateEspBtnLabel(){
-    if(selectedEspectacles.length === 0) espBtn.textContent = "Selecciona espectacles…";
-    else if(selectedEspectacles.length <= 2) espBtn.textContent = selectedEspectacles.join(", ");
-    else espBtn.textContent = `${selectedEspectacles.length} espectacles seleccionats`;
+    if(selectedEspectacles.length === 0) espBtn.textContent = t("selectShows");
+    else if(selectedEspectacles.length <= 2) espBtn.textContent = selectedEspectacles.map(c=>t("showLabels")[c]).join(", ");
+    else espBtn.textContent = `${selectedEspectacles.length} · ${t("lblEspectacles")}`;
   }
   function setSelectedEspectacles(str){
     selectedEspectacles = (str || "").split(",").map(s=>s.trim()).filter(Boolean);
@@ -431,7 +772,7 @@ function runApp(){
     }
   });
 
-  /* ============ Autocompletat de localitat (OpenStreetMap Nominatim) ============ */
+  /* ============ Autocomplete de localitat (OpenStreetMap Nominatim) ============ */
   const locInput = document.getElementById("mLocalidad");
   const locPanel = document.getElementById("mLocalidadPanel");
   const locWrap = document.getElementById("mLocalidadWrap");
@@ -454,16 +795,16 @@ function runApp(){
   async function searchPlaces(q){
     if(locAbort) locAbort.abort();
     locAbort = new AbortController();
-    locPanel.innerHTML = `<div class="autocomplete-hint">Cercant «${escapeHtml(q)}»…</div>`;
+    locPanel.innerHTML = `<div class="autocomplete-hint">${escapeHtml(t("searching")(q))}</div>`;
     locPanel.classList.remove("hidden");
     try{
       const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&q=${encodeURIComponent(q)}`;
-      const res = await fetch(url, { signal: locAbort.signal, headers: { "Accept-Language": "ca" } });
+      const res = await fetch(url, { signal: locAbort.signal, headers: { "Accept-Language": lang } });
       const results = await res.json();
       renderPlaceResults(results, q);
     }catch(err){
       if(err.name !== "AbortError"){
-        locPanel.innerHTML = `<div class="autocomplete-hint">No s'ha pogut cercar (comprova la connexió). Pots escriure el nom igualment.</div>`;
+        locPanel.innerHTML = `<div class="autocomplete-hint">${escapeHtml(t("searchError"))}</div>`;
       }
     }
   }
@@ -471,7 +812,7 @@ function runApp(){
   function renderPlaceResults(results, q){
     locPanel.innerHTML = "";
     if(!results || results.length === 0){
-      locPanel.innerHTML = `<div class="autocomplete-hint">Cap resultat — pots deixar el text «${escapeHtml(q)}» tal qual.</div>`;
+      locPanel.innerHTML = `<div class="autocomplete-hint">${escapeHtml(t("noResults")(q))}</div>`;
       return;
     }
     results.forEach(r=>{
@@ -490,234 +831,26 @@ function runApp(){
     });
     const credit = document.createElement("div");
     credit.className = "autocomplete-credit";
-    credit.textContent = "Cerca de llocs © OpenStreetMap contributors";
+    credit.textContent = t("osmCredit");
     locPanel.appendChild(credit);
   }
-
-  function fmtDate(iso){
-    if(!iso) return "—";
-    const parts = iso.split("-");
-    if(parts.length !== 3) return iso;
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-  function todayIso(){ return new Date().toISOString().slice(0,10); }
-  function escapeHtml(s){
-    if(s===undefined || s===null) return "";
-    return s.toString().replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-
-  function currentFilters(){
-    return {
-      q: document.getElementById("fSearch").value.trim().toLowerCase(),
-      estado: document.getElementById("fEstado").value,
-      canal: document.getElementById("fCanal").value,
-      tipo: document.getElementById("fTipo").value,
-      espectaculo: document.getElementById("fEspectaculo").value,
-      localidad: document.getElementById("fLocalidad").value.trim().toLowerCase(),
-    };
-  }
-  function getFiltered(){
-    const f = currentFilters();
-    let rows = leads.filter(l=>{
-      if(f.estado && normalizeEstado(l.Estat) !== f.estado) return false;
-      if(f.canal && l.Canal !== f.canal) return false;
-      if(f.tipo && l.TipusClient !== f.tipo) return false;
-      if(f.espectaculo){
-        const list = (l.Espectacle || "").split(",").map(s=>s.trim());
-        if(!list.includes(f.espectaculo)) return false;
-      }
-      if(f.localidad && !(l.Localitat || "").toLowerCase().includes(f.localidad)) return false;
-      if(f.q){
-        const hay = [l.Nom,l.Telefon,l.Correu,l.Localitat,l.Notes].join(" ").toLowerCase();
-        if(!hay.includes(f.q)) return false;
-      }
-      return true;
-    });
-    rows.sort((a,b)=>{
-      let va = a[sortKey] || "", vb = b[sortKey] || "";
-      let cmp = va.toString().localeCompare(vb.toString(), 'ca');
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-    return rows;
-  }
-
-  function renderStats(){
-    const total = leads.length;
-    const counts = {};
-    ESTADOS.forEach(e=> counts[e] = 0);
-    leads.forEach(l=>{ const e = normalizeEstado(l.Estat); if(counts[e] !== undefined) counts[e]++; });
-    const highlight = ["Nou","En conversa","Pressupost enviat","Acceptat / Confirmat"];
-    const wrap = document.getElementById("stats");
-    wrap.innerHTML = "";
-    const cards = [["Total de contactes", total]].concat(highlight.map(e=>[e, counts[e]]));
-    cards.forEach(([label,num])=>{
-      const div = document.createElement("div");
-      div.className = "stat-card";
-      div.innerHTML = `<div class="stat-num">${num}</div><div class="stat-label">${label}</div>`;
-      wrap.appendChild(div);
-    });
-  }
-
-  function renderTable(){
-    const rows = getFiltered();
-    const tbody = document.getElementById("tbody");
-    const empty = document.getElementById("emptyState");
-    tbody.innerHTML = "";
-    if(rows.length === 0){
-      empty.style.display = "block";
-      empty.querySelector("h3").textContent = leads.length === 0 ? "Encara no hi ha contactes" : "Sense resultats";
-      empty.querySelector("p").textContent = leads.length === 0 ? "Prem «+ Nou contacte» per anotar el primer lead." : "Prova de netejar o canviar els filtres.";
-      return;
-    }
-    empty.style.display = "none";
-    rows.forEach(l=>{
-      const estadoNorm = normalizeEstado(l.Estat);
-      const col = ESTADO_COLOR[estadoNorm] || {bg:"#eee",fg:"#333",tab:"#ccc"};
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="mono">${fmtDate(l.DataContacte)}</td>
-        <td><strong>${escapeHtml(l.Nom)}</strong></td>
-        <td>
-          <div>${escapeHtml(l.Telefon) || '<span class="muted">—</span>'}</div>
-          <div class="muted" style="font-size:12px;">${escapeHtml(l.Correu) || ''}</div>
-        </td>
-        <td class="tag-cell"><span class="status-tab" style="background:${col.tab}"></span>
-          <span class="pill" style="background:${col.bg}; color:${col.fg};">${escapeHtml(estadoNorm) || 'Sense estat'}</span>
-        </td>
-        <td>${escapeHtml(l.TipusClient) || '<span class="muted">—</span>'}</td>
-        <td>${escapeHtml(l.Espectacle) || '<span class="muted">—</span>'}</td>
-        <td>${escapeHtml(l.Localitat) || '<span class="muted">—</span>'}</td>
-        <td class="mono">${fmtDate(l.DataEsdeveniment)}</td>
-        <td>${escapeHtml(l.Canal) || '<span class="muted">—</span>'}</td>
-        <td class="actions-cell">
-          <button class="btn btn-soft btn-sm" data-edit="${l.ID}">Editar</button>
-          <button class="btn btn-danger btn-sm" data-del="${l.ID}">Esborrar</button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-  function renderAll(){ renderStats(); renderTable(); }
-
-  document.querySelectorAll("thead th[data-sort]").forEach(th=>{
-    th.addEventListener("click", ()=>{
-      const key = th.dataset.sort;
-      if(sortKey === key){ sortDir = sortDir === "asc" ? "desc" : "asc"; } else { sortKey = key; sortDir = "asc"; }
-      renderTable();
-    });
-  });
-  ["fSearch","fEstado","fCanal","fTipo","fEspectaculo","fLocalidad"].forEach(id=>{
-    document.getElementById(id).addEventListener("input", renderTable);
-  });
-  document.getElementById("btnClear").addEventListener("click", ()=>{
-    document.getElementById("fSearch").value = "";
-    ["fEstado","fCanal","fTipo","fEspectaculo"].forEach(id=> document.getElementById(id).value = "");
-    document.getElementById("fLocalidad").value = "";
-    renderTable();
-  });
-
-  /* ============ Modal ============ */
-  const overlay = document.getElementById("overlay");
-  function openModal(lead){
-    editingId = lead ? lead.ID : null;
-    document.getElementById("modalTitle").textContent = lead ? "Editar contacte" : "Nou contacte";
-    document.getElementById("mNombre").value = lead?.Nom || "";
-    document.getElementById("mTelefono").value = lead?.Telefon || "";
-    document.getElementById("mEmail").value = lead?.Correu || "";
-    document.getElementById("mCanal").value = lead?.Canal || CANALES[0];
-    document.getElementById("mTipo").value = lead?.TipusClient || TIPOS[0];
-    setSelectedEspectacles(lead?.Espectacle || "");
-    document.getElementById("mLocalidad").value = lead?.Localitat || "";
-    document.getElementById("mFechaContacto").value = lead?.DataContacte || todayIso();
-    document.getElementById("mFechaEvento").value = lead?.DataEsdeveniment || "";
-    document.getElementById("mEstado").value = normalizeEstado(lead?.Estat) || ESTADOS[0];
-    document.getElementById("mNotas").value = lead?.Notes || "";
-    overlay.classList.add("open");
-    document.getElementById("mNombre").focus();
-  }
-  function closeModal(){ overlay.classList.remove("open"); editingId = null; espPanel.classList.add("hidden"); document.getElementById("mLocalidadPanel").classList.add("hidden"); }
-  document.getElementById("btnNew").addEventListener("click", ()=> openModal(null));
-  document.getElementById("modalClose").addEventListener("click", closeModal);
-  document.getElementById("modalCancel").addEventListener("click", closeModal);
-  overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeModal(); });
-  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && overlay.classList.contains("open")) closeModal(); });
-
-  document.getElementById("modalSave").addEventListener("click", async ()=>{
-    const nombre = document.getElementById("mNombre").value.trim();
-    const fechaContacto = document.getElementById("mFechaContacto").value;
-    if(!nombre){ toast("Falta el nom del contacte", true); document.getElementById("mNombre").focus(); return; }
-    if(!fechaContacto){ toast("Falta la data de contacte", true); document.getElementById("mFechaContacto").focus(); return; }
-
-    const data = {
-      Nom: nombre,
-      Telefon: document.getElementById("mTelefono").value.trim(),
-      Correu: document.getElementById("mEmail").value.trim(),
-      Canal: document.getElementById("mCanal").value,
-      TipusClient: document.getElementById("mTipo").value,
-      Espectacle: selectedEspectacles.join(", "),
-      Localitat: document.getElementById("mLocalidad").value.trim(),
-      DataContacte: fechaContacto,
-      DataEsdeveniment: document.getElementById("mFechaEvento").value,
-      Estat: document.getElementById("mEstado").value,
-      Notes: document.getElementById("mNotas").value.trim(),
-    };
-
-    const saveBtn = document.getElementById("modalSave");
-    saveBtn.disabled = true;
-    setSync("busy");
-    try{
-      if(editingId){
-        await apiCall("update", { id: editingId, data: data });
-        toast("Contacte actualitzat");
-      }else{
-        await apiCall("add", { data: data });
-        toast("Contacte desat");
-      }
-      closeModal();
-      await refresh();
-    }catch(err){
-      console.error(err);
-      toast("No s'ha pogut desar. Comprova la connexió.", true);
-      setSync("off");
-    }finally{
-      saveBtn.disabled = false;
-    }
-  });
-
-  document.getElementById("tbody").addEventListener("click", async (e)=>{
-    const editBtn = e.target.closest("[data-edit]");
-    const delBtn = e.target.closest("[data-del]");
-    if(editBtn){
-      const lead = leads.find(l=>l.ID === editBtn.dataset.edit);
-      if(lead) openModal(lead);
-    }
-    if(delBtn){
-      const lead = leads.find(l=>l.ID === delBtn.dataset.del);
-      if(lead && confirm(`Vols esborrar el contacte de "${lead.Nombre}"? Aquesta acció no es pot desfer.`)){
-        setSync("busy");
-        try{
-          await apiCall("delete", { id: lead.ID });
-          toast("Contacte esborrat");
-          await refresh();
-        }catch(err){
-          console.error(err);
-          toast("No s'ha pogut esborrar el contacte", true);
-        }finally{ setSync("on"); }
-      }
-    }
-  });
 
   /* ============ Export ============ */
   document.getElementById("btnExport").addEventListener("click", ()=>{
     downloadFile(JSON.stringify(leads, null, 2), `roseland-leads-${todayIso()}.json`, "application/json");
-    toast("JSON exportat");
+    toast(t("toastJsonOk"));
   });
   document.getElementById("btnCsv").addEventListener("click", ()=>{
-    const headers = ["Data de contacte","Nom","Telèfon","Correu","Canal","Tipus de client","Espectacle","Localitat","Data de l'esdeveniment","Estat","Notes"];
-    const rows = leads.map(l=>[l.DataContacte,l.Nom,l.Telefon,l.Correu,l.Canal,l.TipusClient,l.Espectacle,l.Localitat,l.DataEsdeveniment,l.Estat,l.Notes]);
+    const headers = t("csvHeaders");
+    const rows = leads.map(l=>[
+      l.ContactDate, l.Name, l.Phone, l.Email, t("channelLabels")[l.Channel] || l.Channel,
+      t("clientTypeLabels")[l.ClientType] || l.ClientType,
+      (l.Shows||"").split(",").map(s=>s.trim()).filter(Boolean).map(c=>t("showLabels")[c]||c).join(", "),
+      l.Location, l.EventDate, t("statusLabels")[l.Status] || l.Status, l.Notes
+    ]);
     const csv = [headers, ...rows].map(r=> r.map(csvEscape).join(";")).join("\n");
     downloadFile("\uFEFF"+csv, `roseland-leads-${todayIso()}.csv`, "text/csv;charset=utf-8");
-    toast("CSV exportat");
+    toast(t("toastCsvOk"));
   });
   function csvEscape(v){
     v = (v===undefined||v===null) ? "" : v.toString();
@@ -747,12 +880,14 @@ function runApp(){
     dot.className = "dot" + (state === "off" ? " off" : state === "busy" ? " busy" : "");
   }
   function markSyncTime(){
-    document.getElementById("lastSyncLabel").textContent = "Actualitzat a les " + new Date().toLocaleTimeString('ca-ES', {hour:'2-digit', minute:'2-digit'});
+    const el = document.getElementById("lastSyncLabel");
+    el.dataset.synced = "1";
+    el.textContent = t("syncedAt")(new Date().toLocaleTimeString(lang==="ca"?'ca-ES':'es-ES', {hour:'2-digit', minute:'2-digit'}));
   }
 
   /* ============ Refresh / polling ============ */
   async function refresh(){
-    if(overlay.classList.contains("open")) return; // no interrumpir mientras se edita
+    if(overlay.classList.contains("open")) return;
     setSync("busy");
     try{
       const json = await apiCall("list");
@@ -770,12 +905,10 @@ function runApp(){
     if(refreshTimer) return;
     refreshTimer = setInterval(refresh, REFRESH_MS);
   }
-  function stopPolling(){
-    clearInterval(refreshTimer);
-    refreshTimer = null;
-  }
 
-  /* ============ Init: load data straight away ============ */
+  /* ============ Init ============ */
+  applyStaticText();
+  fillAllSelects();
   refresh();
   startPolling();
 }
