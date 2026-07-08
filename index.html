@@ -229,13 +229,13 @@
             <th data-sort="FechaContacto">Contacte <span class="arrow">↕</span></th>
             <th data-sort="Nombre">Nom <span class="arrow">↕</span></th>
             <th>Telèfon / Correu</th>
-            <th data-sort="Canal">Canal <span class="arrow">↕</span></th>
+            <th data-sort="Estado">Estat <span class="arrow">↕</span></th>
             <th data-sort="TipoCliente">Tipus de client <span class="arrow">↕</span></th>
             <th data-sort="Espectaculo">Espectacle <span class="arrow">↕</span></th>
             <th data-sort="CCAA">Comunitat <span class="arrow">↕</span></th>
             <th data-sort="Localidad">Localitat <span class="arrow">↕</span></th>
             <th data-sort="FechaEvento">Data esdeveniment <span class="arrow">↕</span></th>
-            <th data-sort="Estado">Estat <span class="arrow">↕</span></th>
+            <th data-sort="Canal">Canal <span class="arrow">↕</span></th>
             <th>Accions</th>
           </tr>
         </thead>
@@ -324,6 +324,19 @@ function runApp(){
     "Cancel·lat":         {bg:"#FFEBEE", fg:"#C62828", tab:"#E57373"},
     "Descartat":          {bg:"#ECEFF1", fg:"#455A64", tab:"#90A4AE"},
   };
+  // Contactes antics creats abans de traduir l'app encara tenen l'estat desat
+  // en castellà — els traduïm "al vol" perquè es coloregin i comptin bé.
+  const ESTADO_ALIASES = {
+    "Nuevo": "Nou",
+    "En conversación": "En conversa",
+    "Presupuesto enviado": "Pressupost enviat",
+    "Aceptado / Confirmado": "Acceptat / Confirmat",
+    "Pospuesto": "Ajornat",
+    "No responde": "No respon",
+    "Cancelado": "Cancel·lat",
+    "Descartado": "Descartat",
+  };
+  function normalizeEstado(v){ return ESTADO_ALIASES[v] || v; }
   const REFRESH_MS = 20000;
 
   let leads = [];
@@ -428,7 +441,7 @@ function runApp(){
   function getFiltered(){
     const f = currentFilters();
     let rows = leads.filter(l=>{
-      if(f.estado && l.Estado !== f.estado) return false;
+      if(f.estado && normalizeEstado(l.Estado) !== f.estado) return false;
       if(f.canal && l.Canal !== f.canal) return false;
       if(f.tipo && l.TipoCliente !== f.tipo) return false;
       if(f.espectaculo){
@@ -454,7 +467,7 @@ function runApp(){
     const total = leads.length;
     const counts = {};
     ESTADOS.forEach(e=> counts[e] = 0);
-    leads.forEach(l=>{ if(counts[l.Estado] !== undefined) counts[l.Estado]++; });
+    leads.forEach(l=>{ const e = normalizeEstado(l.Estado); if(counts[e] !== undefined) counts[e]++; });
     const highlight = ["Nou","En conversa","Pressupost enviat","Acceptat / Confirmat"];
     const wrap = document.getElementById("stats");
     wrap.innerHTML = "";
@@ -480,7 +493,8 @@ function runApp(){
     }
     empty.style.display = "none";
     rows.forEach(l=>{
-      const col = ESTADO_COLOR[l.Estado] || {bg:"#eee",fg:"#333",tab:"#ccc"};
+      const estadoNorm = normalizeEstado(l.Estado);
+      const col = ESTADO_COLOR[estadoNorm] || {bg:"#eee",fg:"#333",tab:"#ccc"};
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td class="mono">${fmtDate(l.FechaContacto)}</td>
@@ -489,15 +503,15 @@ function runApp(){
           <div>${escapeHtml(l.Telefono) || '<span class="muted">—</span>'}</div>
           <div class="muted" style="font-size:12px;">${escapeHtml(l.Email) || ''}</div>
         </td>
-        <td>${escapeHtml(l.Canal) || '<span class="muted">—</span>'}</td>
+        <td class="tag-cell"><span class="status-tab" style="background:${col.tab}"></span>
+          <span class="pill" style="background:${col.bg}; color:${col.fg};">${escapeHtml(estadoNorm) || 'Sense estat'}</span>
+        </td>
         <td>${escapeHtml(l.TipoCliente) || '<span class="muted">—</span>'}</td>
         <td>${escapeHtml(l.Espectaculo) || '<span class="muted">—</span>'}</td>
         <td>${escapeHtml(l.CCAA) || '<span class="muted">—</span>'}</td>
         <td>${escapeHtml(l.Localidad) || '<span class="muted">—</span>'}</td>
         <td class="mono">${fmtDate(l.FechaEvento)}</td>
-        <td class="tag-cell"><span class="status-tab" style="background:${col.tab}"></span>
-          <span class="pill" style="background:${col.bg}; color:${col.fg};">${escapeHtml(l.Estado) || 'Sense estat'}</span>
-        </td>
+        <td>${escapeHtml(l.Canal) || '<span class="muted">—</span>'}</td>
         <td class="actions-cell">
           <button class="btn btn-soft btn-sm" data-edit="${l.ID}">Editar</button>
           <button class="btn btn-danger btn-sm" data-del="${l.ID}">Esborrar</button>
@@ -539,7 +553,7 @@ function runApp(){
     document.getElementById("mLocalidad").value = lead?.Localidad || "";
     document.getElementById("mFechaContacto").value = lead?.FechaContacto || todayIso();
     document.getElementById("mFechaEvento").value = lead?.FechaEvento || "";
-    document.getElementById("mEstado").value = lead?.Estado || ESTADOS[0];
+    document.getElementById("mEstado").value = normalizeEstado(lead?.Estado) || ESTADOS[0];
     document.getElementById("mNotas").value = lead?.Notas || "";
     overlay.classList.add("open");
     document.getElementById("mNombre").focus();
